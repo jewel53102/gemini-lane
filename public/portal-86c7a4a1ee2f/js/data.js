@@ -405,6 +405,20 @@ const SPRINTS = [
           "Sarah can find the send lists, check who has opted out, and read opens and clicks after a send.",
           "Sarah knows how the existing workflows run, and how to pause or edit one.",
           "A short how-to guide for these steps is saved where Sarah can find it."
+        ]},
+      { badge: "14th Priority", title: "Connect contacts from Monday into Quo", desc: "Can we connect contacts from Monday into Quo, OptiMind's business phone number service?", tag: "New",
+        doneWhen: [
+          "It's confirmed whether Quo can connect to Monday directly or through Zapier, and which contact details it can take in.",
+          "Which contacts should go to Quo (clients, parents, providers) is agreed with Sarah.",
+          "If it can connect, the connection is set up and tested: a new contact in Monday shows up in Quo with the right name and number.",
+          "If it can't, the findings and a fallback, such as a regular contact import, are written down for Sarah."
+        ]},
+      { badge: "15th Priority", title: "Add an automated text message in Quo", desc: "Add an automated text message for Sarah's Quo service.", tag: "New",
+        doneWhen: [
+          "What the automated text is for, when it sends, and its exact wording are agreed with Sarah.",
+          "The text is set up in Quo, or through Zapier if Quo can't send it on its own.",
+          "It's tested from a separate phone, and the text arrives with the right wording at the right time.",
+          "Sarah knows where to change the wording or turn it off."
         ]}
     ]
   },
