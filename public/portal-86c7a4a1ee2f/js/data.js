@@ -255,7 +255,7 @@ const SPRINTS = [
     ]
   },
   {
-    id: "06", dates: "Nov 11 – Nov 24, 2026", start: "2026-11-11", end: "2026-11-24",
+    id: "06", dates: "Dec 2 – Dec 15, 2026", start: "2026-12-02", end: "2026-12-15",
     theme: "Session notes and migration wrap-up", bigRock: "Session notes run automatically into Monday, and any leftover data finishes migrating",
     cost: 2500, meetings: "TBD",
     goal: "Session notes stop being a manual job: an AI notetaker is selected, set up and tested on live sessions, writing straight into the Monday client record. Alongside it, any client data left over from Sprints 04 and 05 finishes migrating, so nothing is still being kept in two places.",
@@ -282,39 +282,20 @@ const SPRINTS = [
           "The output arrives in your existing note structure, not a generic meeting summary.",
           "You have established what the current email-summary tool is, and under what data terms."
         ]},
-      { badge: "4th Priority", title: "Finish the migration and retire the replaced tools", desc: "Whole caseload live; JotForms and the two spreadsheets cancelled. PandaDoc stays in place — Monday doesn't replace e-signature — so the recovered-cost figure needs recalculating without it (see Open Items).", tag: "Rec 6",
-        doneWhen: [
-          "The whole caseload is live on the platform.",
-          "JotForms and the two spreadsheets are cancelled or archived. PandaDoc remains in use; the annual savings figure is recalculated without it and written down.",
-          "Nothing is being entered in two places."
-        ]},
-      { badge: "5th Priority", title: "Move SOPs into Monday — Part 1: link existing SOPs", desc: "Link the existing SOPs in Monday, so Sarah can open each one from there. Part 3 is also in this sprint; Parts 2, 4 and 5 follow in Sprints 07, 09 and 10.", tag: "Rec 9",
-        doneWhen: [
-          "Every SOP and reference document that exists today is listed, so nothing is missed.",
-          "Each one is linked in Monday.",
-          "Each link opens the current version from Monday in one click.",
-          "Sarah has found and opened each one from Monday herself, without help."
-        ]},
-      { badge: "6th Priority", title: "Update the Contracts and the Welcome Email functionality", desc: "Bring the service agreement contracts and the welcome email up to date, so a newly signed client gets the current contract and the right welcome email fires once it's signed.", tag: "Workflow §3–4",
+      { badge: "4th Priority", title: "Update the Contracts and the Welcome Email functionality", desc: "Bring the service agreement contracts and the welcome email up to date, so a newly signed client gets the current contract and the right welcome email fires once it's signed.", tag: "Workflow §3–4",
         doneWhen: [
           { text: "The contracts are updated to their current versions, and the updates are confirmed with Sarah.", link: "OptiMind-Onboarding-Automation-Workflow.html#service-agreement" },
           { text: "The welcome email's content is updated, and it reconfirms the client's recurring session times and scheduled intake.", link: "OptiMind-Onboarding-Automation-Workflow.html#email-2" },
           { text: "The welcome email fires automatically once the contract is signed.", link: "OptiMind-Onboarding-Automation-Workflow.html#email-2" },
           "The flow is tested end to end, from a contract being sent and signed to the welcome email arriving, before it's used with a real client."
         ]},
-      { badge: "7th Priority", title: "Permissions set-up for Employee in Monday", desc: "Set up the employee's access in Monday so they can see and edit what their role needs, and nothing beyond it.", tag: "New",
-        doneWhen: [
-          "What the employee needs to view, edit and not see in Monday is listed and agreed with Sarah.",
-          "The employee's Monday account is set up with those permissions applied.",
-          "Access is tested from the employee's login: they can open and edit what they need, and can't see what's restricted."
-        ]},
-      { badge: "8th Priority", title: "Add Curriculum schedule to Monday", desc: "Add the curriculum schedule to Monday so it can be found and used alongside the client records.", tag: "New",
+      { badge: "5th Priority", title: "Add Curriculum schedule to Monday", desc: "Add the curriculum schedule to Monday so it can be found and used alongside the client records.", tag: "New",
         doneWhen: [
           "The current curriculum schedule is confirmed with Sarah.",
           "The schedule is added to Monday.",
           "The schedule in Monday is checked against the original, and Sarah and the team can find and open it."
         ]},
-      { badge: "9th Priority", title: "Set up permanent links for the rate sheet and contracts", desc: "Turn the service-summary PDF into a live hosted rate sheet you update once, instead of re-exporting from Gamma each time — and give it and each contract one permanent link that redirects to its current version. When a document is updated, only the redirect changes — the link stays the same everywhere it's already been used, so nothing has to be replaced in multiple places.", tag: "Part 1 §02, Rec 13",
+      { badge: "6th Priority", title: "Set up permanent links for the rate sheet and contracts", desc: "Turn the service-summary PDF into a live hosted rate sheet you update once, instead of re-exporting from Gamma each time — and give it and each contract one permanent link that redirects to its current version. When a document is updated, only the redirect changes — the link stays the same everywhere it's already been used, so nothing has to be replaced in multiple places.", tag: "Part 1 §02, Rec 13",
         doneWhen: [
           "The service summary is rebuilt as a live hosted page, so it no longer has to be re-exported from Gamma.",
           "Every place the rate sheet or a contract link is used today is listed — emails, FloDesk workflows, Monday, the website, SOPs and templates.",
@@ -324,19 +305,11 @@ const SPRINTS = [
           "Updating a redirect to a new version is tested, and the link works everywhere without anything else changing.",
           "The steps for updating a redirect when a document changes are written down and linked from the SOP Manual.",
           "The follow-up email links to the rate sheet's permanent link rather than attaching a file."
-        ]},
-      { badge: "10th Priority", title: "Move SOPs into Monday — Part 3: team and onboarding", desc: "Picks up from Part 1: move the documents a specialist needs to do the job into the Monday SOP library.", tag: "Rec 9",
-        doneWhen: [
-          "Moved this sprint: Role Definition & Responsibilities, Employee Reference Sheet, Internal Reference Sheet, Week-One Onboarding Schedule, and the Employee Decision List.",
-          "The team's Monday view shows these documents without them having to search the whole library.",
-          "Each document is either linked from Monday or recreated as a Monday doc, and which one is noted against it — a link where the original stays the source of truth, a new Monday doc where Sarah will edit it there.",
-          "Each one is filed in the right group of the Monday SOP library, named consistently, and opens from Monday in one click.",
-          "Sarah has found and opened each one from Monday herself, without help."
         ]}
     ]
   },
   {
-    id: "07", dates: "Nov 25 – Dec 8, 2026", start: "2026-11-25", end: "2026-12-08",
+    id: "07", dates: "Dec 16 – Dec 29, 2026", start: "2026-12-16", end: "2026-12-29",
     theme: "One record, everything in it", bigRock: "Caseload migrated; three tools retired",
     cost: 3000, meetings: "TBD",
     goal: "The migration finishes, the old tools get switched off, and the dashboard gets built on top.",
@@ -396,7 +369,7 @@ const SPRINTS = [
           "A written list of the questions it must answer on one screen.",
           "Each question is mapped to where the data will come from, and which are not yet capturable."
         ]},
-      { badge: "8th Priority", title: "Move SOPs into Monday — Part 2: policies and agreements", desc: "Picks up from Part 1 in Sprint 06: move the client-facing policies, terms and agreements into the Monday SOP library.", tag: "Rec 9",
+      { badge: "8th Priority", title: "Move SOPs into Monday — Part 2: policies and agreements", desc: "Picks up from Part 1 in Buffer 1: move the client-facing policies, terms and agreements into the Monday SOP library.", tag: "Rec 9",
         doneWhen: [
           "Moved this sprint: No-Show & Cancellation Policy, Parent Terms of Service, New Client Service Agreement, Rate Sheet, Screening Protocol, Add-On Services Identification & Referral Process, and the Attorney Review Checklist.",
           "Contracts and the rate sheet use the permanent links set up in Sprint 06, so Monday never points at an out-of-date version.",
@@ -427,11 +400,18 @@ const SPRINTS = [
           "The service-summary/rate-sheet content currently built in Gamma is recreated with Claude's help, in a form Sarah can edit and update herself.",
           "Gamma is cancelled once the recreated content is confirmed working and linked from the live Rate Sheet URL.",
           "Any other content still produced in Gamma is inventoried, so nothing is silently orphaned when the subscription is cancelled."
+        ]},
+      { badge: "12th Priority", title: "Migrate remaining JotForms", desc: "Move the JotForms still in use into Monday, then cancel JotForms. Split out of “Finish the migration and retire the replaced tools.”", tag: "Rec 6",
+        doneWhen: [
+          "Every JotForm still in use is listed, with where it's linked from (website, emails, documents).",
+          "Each one is rebuilt in Monday or replaced, and a test submission lands in the right Monday board.",
+          "Every link that pointed to a JotForm now points to its Monday replacement.",
+          "JotForms is cancelled once nothing points to it, and past submissions that need keeping are exported first."
         ]}
     ]
   },
   {
-    id: "08", dates: "Dec 9 – Dec 22, 2026", start: "2026-12-09", end: "2026-12-22",
+    id: "08", dates: "Dec 30, 2026 – Jan 12, 2027", start: "2026-12-30", end: "2027-01-12",
     theme: "The referral engine", bigRock: "Your best channel finally has a system",
     cost: 2500, meetings: "TBD",
     goal: "Your best channel finally gets a system, a cadence and a number attached to it.",
@@ -464,7 +444,7 @@ const SPRINTS = [
     ]
   },
   {
-    id: "09", dates: "Jan 6 – Jan 19, 2027", start: "2027-01-06", end: "2027-01-19",
+    id: "09", dates: "Jan 27 – Feb 9, 2027", start: "2027-01-27", end: "2027-02-09",
     theme: "Close the loops", bigRock: "Feedback and follow-up run themselves",
     cost: 2000, meetings: "TBD",
     goal: "The things that currently depend on you remembering stop depending on you remembering.",
@@ -502,7 +482,7 @@ const SPRINTS = [
     ]
   },
   {
-    id: "10", dates: "Jan 20 – Feb 2, 2027", start: "2027-01-20", end: "2027-02-02",
+    id: "10", dates: "Feb 10 – Feb 23, 2027", start: "2027-02-10", end: "2027-02-23",
     theme: "Definition and evidence", bigRock: "Graduation defined; outcome baseline started",
     cost: 2000, meetings: "TBD",
     goal: "What \"finished\" means gets defined, and the clock starts on outcome data.",
@@ -549,7 +529,7 @@ const SPRINTS = [
     ]
   },
   {
-    id: "11", dates: "Feb 3 – Feb 16, 2027", start: "2027-02-03", end: "2027-02-16",
+    id: "11", dates: "Feb 24 – Mar 9, 2027", start: "2027-02-24", end: "2027-03-09",
     theme: "Look at the numbers", bigRock: "First real read on what a client costs and is worth",
     cost: 2000, meetings: "TBD",
     goal: "Four months of data becomes the first real read on what works — and the input to the 2027 plan.",
@@ -588,7 +568,7 @@ const SPRINTS = [
     ]
   },
   {
-    id: "12", dates: "Q1 2027", start: "2027-02-24", end: "2027-04-28",
+    id: "12", dates: "Mar 17 – May 19, 2027", start: "2027-03-17", end: "2027-05-19",
     theme: "TBD", bigRock: "TBD",
     cost: 2000, meetings: "TBD",
     goal: "TBD",
@@ -599,7 +579,7 @@ const SPRINTS = [
 const BUFFERS = [
   {
     id: "B1", position: "Between Sprint 05 and Sprint 06",
-    dates: "Nov 4 – Nov 10, 2026", start: "2026-11-04", end: "2026-11-10",
+    dates: "Nov 4 – Dec 1, 2026", start: "2026-11-04", end: "2026-12-01",
     bigRock: "Catch up on unfinished work from Sprints 01–05",
     cost: 1200, meetings: "TBD",
     note: "No new work starts here — this sprint holds what was carried over from Sprint 05.",
@@ -645,12 +625,32 @@ const BUFFERS = [
           "Parent input goes directly into its correct Monday board.",
           "Provider input goes directly into its correct Monday board.",
           "The FloDesk and parent capture automations are updated and tested, and each submission lands in the right board without re-entry."
+        ]},
+      { badge: "7th Priority", title: "Cancel PandaDocs", desc: "Cancel the PandaDoc subscription, split out of “Finish the migration and retire the replaced tools.”", tag: "Rec 6",
+        doneWhen: [
+          "Every PandaDoc document that needs keeping is saved in Google Drive first (the Sprint 05 “Save PandaDocs to Google Drive” item).",
+          "Contracts are sent and signed through SignNow, and anything that relied on PandaDoc, such as a Zapier trigger, is switched to SignNow.",
+          "The PandaDoc subscription is cancelled, and the cancellation confirmation is saved.",
+          "The annual savings figure is recalculated with PandaDoc's cost included and written down."
+        ]},
+      { badge: "8th Priority", title: "Move SOPs into Monday — Part 1: link existing SOPs", desc: "Link the existing SOPs in Monday, so Sarah can open each one from there. Parts 2, 4 and 5 follow in Sprints 07, 09 and 10.", tag: "Rec 9",
+        doneWhen: [
+          "Every SOP and reference document that exists today is listed, so nothing is missed.",
+          "Each one is linked in Monday.",
+          "Each link opens the current version from Monday in one click.",
+          "Sarah has found and opened each one from Monday herself, without help."
+        ]},
+      { badge: "9th Priority", title: "Permissions set-up for Employee in Monday", desc: "Set up the employee's access in Monday so they can see and edit what their role needs, and nothing beyond it.", tag: "New",
+        doneWhen: [
+          "What the employee needs to view, edit and not see in Monday is listed and agreed with Sarah.",
+          "The employee's Monday account is set up with those permissions applied.",
+          "Access is tested from the employee's login: they can open and edit what they need, and can't see what's restricted."
         ]}
     ]
   },
   {
     id: "B2", position: "Between Sprint 08 and Sprint 09",
-    dates: "Dec 23, 2026 – Jan 5, 2027", start: "2026-12-23", end: "2027-01-05",
+    dates: "Jan 13 – Jan 26, 2027", start: "2027-01-13", end: "2027-01-26",
     bigRock: "Catch up on unfinished work from Sprints 06–08",
     cost: 1200, meetings: "TBD",
     note: "No new work starts here — what lands in this sprint depends on what's still open when Sprint 08 ends: carried-over done-when items, anything blocked, or work that simply ran long."
