@@ -260,21 +260,14 @@ const SPRINTS = [
     cost: 2500, meetings: "TBD",
     goal: "Session notes stop being a manual job: an AI notetaker is selected, set up and tested on live sessions, writing straight into the Monday client record. Alongside it, any client data left over from Sprints 04 and 05 finishes migrating, so nothing is still being kept in two places.",
     priorities: [
-      { badge: "1st Priority", title: "Advocacy case tracking inside the CRM", desc: "Every statutory deadline entered against the client record — not a thirteenth, standalone system.", tag: "Rec 16",
-        doneWhen: [
-          "Every statutory and school deadline for every active case is entered in the CRM against the client record, as the prep date rather than the due date.",
-          "Each deadline carries an owner and a reminder, and appears on the operations dashboard when it falls inside thirty days.",
-          "A consistent subject-line prefix and label convention exists per case.",
-          "Time is being logged against each case from the first one."
-        ]},
-      { badge: "2nd Priority", title: "Set up and test AI notetaking software", desc: "Configure the selected notetaker against the Monday client record and run it on real sessions during the pilot, alongside the three new clients going through the platform.", tag: "Rec 3",
+      { badge: "1st Priority", title: "Set up and test AI notetaking software", desc: "Configure the selected notetaker against the Monday client record and run it on real sessions during the pilot, alongside the three new clients going through the platform.", tag: "Rec 3",
         doneWhen: [
           "The notetaker selected in Sprint 04 is configured and running on live sessions with the pilot clients.",
           "Its output lands in the Monday client record with no copy-paste step.",
           "The output is checked against your existing note structure, not a generic meeting summary, and adjusted if it doesn't match.",
           "Any accuracy or formatting issues found during the pilot are logged and fixed before it runs on the full caseload."
         ]},
-      { badge: "3rd Priority", title: "Automate the session-notes chain", desc: "One AI notetaker writes straight into the Monday client record — recovers 2.3–5.3 hrs every week. Held until the platform exists, so the output has somewhere real to land.", tag: "Rec 3",
+      { badge: "2nd Priority", title: "Automate the session-notes chain", desc: "One AI notetaker writes straight into the Monday client record — recovers 2.3–5.3 hrs every week. Held until the platform exists, so the output has somewhere real to land.", tag: "Rec 3",
         doneWhen: [
           "One notetaker is selected and running on live sessions.",
           "Its output lands in the Monday client record with no copy-paste step — including whether Monday covers this natively before a separate tool is bought.",
@@ -282,29 +275,27 @@ const SPRINTS = [
           "The output arrives in your existing note structure, not a generic meeting summary.",
           "You have established what the current email-summary tool is, and under what data terms."
         ]},
-      { badge: "4th Priority", title: "Update the Contracts and the Welcome Email functionality", desc: "Bring the service agreement contracts and the welcome email up to date, so a newly signed client gets the current contract and the right welcome email fires once it's signed.", tag: "Workflow §3–4",
+      { badge: "3rd Priority", title: "Update the Contracts and the Welcome Email functionality", desc: "Bring the service agreement contracts and the welcome email up to date, so a newly signed client gets the current contract and the right welcome email fires once it's signed.", tag: "Workflow §3–4",
         doneWhen: [
           { text: "The contracts are updated to their current versions, and the updates are confirmed with Sarah.", link: "OptiMind-Onboarding-Automation-Workflow.html#service-agreement" },
           { text: "The welcome email's content is updated, and it reconfirms the client's recurring session times and scheduled intake.", link: "OptiMind-Onboarding-Automation-Workflow.html#email-2" },
           { text: "The welcome email fires automatically once the contract is signed.", link: "OptiMind-Onboarding-Automation-Workflow.html#email-2" },
           "The flow is tested end to end, from a contract being sent and signed to the welcome email arriving, before it's used with a real client."
         ]},
-      { badge: "5th Priority", title: "Add Curriculum schedule to Monday", desc: "Add the curriculum schedule to Monday so it can be found and used alongside the client records.", tag: "New",
+      { badge: "4th Priority", title: "Test User Permissions in Monday", desc: "Test user permissions in Monday, so each person can reach what their role needs and nothing beyond it.", tag: "New",
         doneWhen: [
-          "The current curriculum schedule is confirmed with Sarah.",
-          "The schedule is added to Monday.",
-          "The schedule in Monday is checked against the original, and Sarah and the team can find and open it."
+          "Each user's permissions are tested from that person's own Monday login, not from an admin account.",
+          "Each user can open and edit what their role needs, and can't see or change what's restricted.",
+          "Any gaps found are fixed and re-tested.",
+          "The final permissions for each user are written down for Sarah."
         ]},
-      { badge: "6th Priority", title: "Set up permanent links for the rate sheet and contracts", desc: "Turn the service-summary PDF into a live hosted rate sheet you update once, instead of re-exporting from Gamma each time — and give it and each contract one permanent link that redirects to its current version. When a document is updated, only the redirect changes — the link stays the same everywhere it's already been used, so nothing has to be replaced in multiple places.", tag: "Part 1 §02, Rec 13",
+      { badge: "5th Priority", title: "Set up a Holidays Email Blast", desc: "A holiday mass email sent through FloDesk to leads and clients.", tag: "New",
         doneWhen: [
-          "The service summary is rebuilt as a live hosted page, so it no longer has to be re-exported from Gamma.",
-          "Every place the rate sheet or a contract link is used today is listed — emails, FloDesk workflows, Monday, the website, SOPs and templates.",
-          "A redirect method is chosen, ideally on OptiMind's own domain so the links look trustworthy and stay under OptiMind's control.",
-          "The rate sheet and each contract have a permanent link that redirects to the current version.",
-          "Every place on the list is updated to use the permanent link instead of the direct URL.",
-          "Updating a redirect to a new version is tested, and the link works everywhere without anything else changing.",
-          "The steps for updating a redirect when a document changes are written down and linked from the SOP Manual.",
-          "The follow-up email links to the rate sheet's permanent link rather than attaching a file."
+          "The message, send date and any holiday closures or schedule changes to mention are confirmed with Sarah.",
+          "The send list of leads and clients is pulled together in FloDesk, with anyone who has opted out excluded.",
+          "The email is drafted in FloDesk using the branded template, and reviewed and approved by Sarah before it goes out.",
+          "A test send is checked for formatting, links and personalization before the real send.",
+          "The blast is sent before the holidays, and opens, clicks and replies are reviewed afterward."
         ]}
     ]
   },
@@ -372,7 +363,6 @@ const SPRINTS = [
       { badge: "8th Priority", title: "Move SOPs into Monday — Part 2: policies and agreements", desc: "Picks up from Part 1 in Buffer 1: move the client-facing policies, terms and agreements into the Monday SOP library.", tag: "Rec 9",
         doneWhen: [
           "Moved this sprint: No-Show & Cancellation Policy, Parent Terms of Service, New Client Service Agreement, Rate Sheet, Screening Protocol, Add-On Services Identification & Referral Process, and the Attorney Review Checklist.",
-          "Contracts and the rate sheet use the permanent links set up in Sprint 06, so Monday never points at an out-of-date version.",
           "Each document is either linked from Monday or recreated as a Monday doc, and which one is noted against it — a link where the original stays the source of truth, a new Monday doc where Sarah will edit it there.",
           "Each one is filed in the right group of the Monday SOP library, named consistently, and opens from Monday in one click.",
           "Sarah has found and opened each one from Monday herself, without help."
@@ -394,11 +384,11 @@ const SPRINTS = [
           "The same process runs for employees, plus a reminder set 10 days ahead of their birthday to find and send a gift.",
           "A note records what volume or pattern would justify moving this from manual to an automation."
         ]},
-      { badge: "11th Priority", title: "Claude onboarding — retire Gamma", desc: "Moved up from the Sprint 09 AI-training slot: get Sarah working directly in Claude now, specifically so Gamma can be fully retired once the Rate Sheet's live-hosted-link migration (Sprint 06) lands.", tag: "Part 1 §06",
+      { badge: "11th Priority", title: "Claude onboarding — retire Gamma", desc: "Moved up from the Sprint 09 AI-training slot: get Sarah working directly in Claude now, specifically so Gamma can be fully retired.", tag: "Part 1 §06",
         doneWhen: [
           "A short Claude onboarding session is held with Sarah, covering how to organize and update business content directly, without exporting from Gamma.",
           "The service-summary/rate-sheet content currently built in Gamma is recreated with Claude's help, in a form Sarah can edit and update herself.",
-          "Gamma is cancelled once the recreated content is confirmed working and linked from the live Rate Sheet URL.",
+          "Gamma is cancelled once the recreated content is confirmed working.",
           "Any other content still produced in Gamma is inventoried, so nothing is silently orphaned when the subscription is cancelled."
         ]},
       { badge: "12th Priority", title: "Migrate remaining JotForms", desc: "Move the JotForms still in use into Monday, then cancel JotForms. Split out of “Finish the migration and retire the replaced tools.”", tag: "Rec 6",
@@ -407,6 +397,14 @@ const SPRINTS = [
           "Each one is rebuilt in Monday or replaced, and a test submission lands in the right Monday board.",
           "Every link that pointed to a JotForm now points to its Monday replacement.",
           "JotForms is cancelled once nothing points to it, and past submissions that need keeping are exported first."
+        ]},
+      { badge: "13th Priority", title: "Teach Sarah how to use FloDesk", desc: "Teach Sarah how to use FloDesk, so she can run email blasts and workflows herself.", tag: "New",
+        doneWhen: [
+          "A hands-on FloDesk session is held with Sarah, using OptiMind's own account, templates and lists.",
+          "Sarah builds, tests and schedules an email from the branded template herself, without help.",
+          "Sarah can find the send lists, check who has opted out, and read opens and clicks after a send.",
+          "Sarah knows how the existing workflows run, and how to pause or edit one.",
+          "A short how-to guide for these steps is saved where Sarah can find it."
         ]}
     ]
   },
@@ -440,6 +438,13 @@ const SPRINTS = [
       { badge: "4th Priority", title: "Define the operations dashboard — Part 2", desc: "Picks up from Part 1: decide where the dashboard gets built, against the question list and data sources already mapped.", tag: "Rec 6, 8, 20",
         doneWhen: [
           "A decision on whether it is built inside the platform, in a spreadsheet, or in a reporting tool."
+        ]},
+      { badge: "5th Priority", title: "Advocacy case tracking inside the CRM", desc: "Every statutory deadline entered against the client record — not a thirteenth, standalone system.", tag: "Rec 16",
+        doneWhen: [
+          "Every statutory and school deadline for every active case is entered in the CRM against the client record, as the prep date rather than the due date.",
+          "Each deadline carries an owner and a reminder, and appears on the operations dashboard when it falls inside thirty days.",
+          "A consistent subject-line prefix and label convention exists per case.",
+          "Time is being logged against each case from the first one."
         ]}
     ]
   },
@@ -645,6 +650,12 @@ const BUFFERS = [
           "What the employee needs to view, edit and not see in Monday is listed and agreed with Sarah.",
           "The employee's Monday account is set up with those permissions applied.",
           "Access is tested from the employee's login: they can open and edit what they need, and can't see what's restricted."
+        ]},
+      { badge: "10th Priority", title: "Add Curriculum schedule to Monday", desc: "Add the curriculum schedule to Monday so it can be found and used alongside the client records.", tag: "New",
+        doneWhen: [
+          "The current curriculum schedule is confirmed with Sarah.",
+          "The schedule is added to Monday.",
+          "The schedule in Monday is checked against the original, and Sarah and the team can find and open it."
         ]}
     ]
   },
@@ -809,7 +820,7 @@ const SOP_DOCS = [
   { title: "Style Guide", desc: "Brand colors, fonts, and usage guidelines.", link: "sops/OptiMind-Style-Guide.html", category: "internal", reviewTags: [] },
   { title: "Logos", desc: "Watermark, QuickBooks, email signature, and long-format logo assets.", link: "sops/Logos.html", category: "internal", reviewTags: [] },
   { title: "New Employee Checklist", desc: "SOP build checklist and the new-hire onboarding checklist.", link: "sops/Checklists.html", category: "hiring", reviewTags: [] },
-  { title: "Birthday Tracking Protocol", desc: "Placeholder \u2014 TBD. Capturing client and employee birthdays at intake/hire, working-calendar entry, the handoff rule when a client moves specialists, the birthday text, removal at graduation, and the 10-day-ahead employee gift reminder. Manual for now; automate once the pattern is proven. Scheduled for Sprint 06.", category: "internal", reviewTags: [] }
+  { title: "Birthday Tracking Protocol", desc: "Placeholder \u2014 TBD. Capturing client and employee birthdays at intake/hire, working-calendar entry, the handoff rule when a client moves specialists, the birthday text, removal at graduation, and the 10-day-ahead employee gift reminder. Manual for now; automate once the pattern is proven. Scheduled for Sprint 07.", category: "internal", reviewTags: [] }
 ];
 
 const ARCHIVED_DOCS = [
