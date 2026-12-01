@@ -13,6 +13,8 @@ import { portalUserFromHeader } from "../../../lib/portalAuth";
  *        or { editCard: { id, title, desc, tag, doneWhen: [text | {text, link, note}] } }
  *        or { moveCard: { id, col, title } }
  *        or { deleteCard: "<card id>", title }
+ *        or { addSprint | editSprint: { id, theme, bigRock, goal, meetings, cost, start, end } }
+ *        or { deleteSprint: "<sprint id>" }   (only sprints created in the browser, once empty)
  * Deleting a card from the original plan (k001–k999, defined in js/data.js) stores a
  * tombstone row in optimind_board_cards; GET lists those ids under "hidden".
  * Editing one stores its new text in a row with the same id (col "-"); GET lists
@@ -29,6 +31,9 @@ const CARDS = "optimind_board_cards";
 const CARD_COLS = "id,col,title,description,tag,done_when,created_by,created_at";
 const COL_ID = /^(\d{2}|B\d{1,2}|BL)$/;
 const FIRST_BROWSER_CARD = 1001; // cards added in the browser are k1001, k1002 …
+const SPRINTS_T = "optimind_board_sprints";
+const SPRINT_COLS = "id,theme,big_rock,goal,meetings,cost,start_date,end_date,created_by,created_at";
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 type Store = "status" | "checks" | "recs";
 const STORES: Store[] = ["status", "checks", "recs"];
@@ -70,10 +75,11 @@ export async function GET(request: NextRequest) {
   const supabase = db();
   if (!supabase) return reply({ error: "not configured" }, { status: 503 });
 
-  const [state, log, cards] = await Promise.all([
+  const [state, log, cards, sprints] = await Promise.all([
     supabase.from(STATE).select("store,key,value").limit(10000),
     supabase.from(LOG).select("at,user_name,store,key,value,action").order("id", { ascending: false }).limit(50),
     supabase.from(CARDS).select(CARD_COLS + ",deleted_at").order("created_at", { ascending: true }).limit(2000),
+    supabase.from(SPRINTS_T).select(SPRINT_COLS).is("deleted_at", null).order("start_date", { ascending: true }).limit(200),
   ]);
   if (state.error) {
     console.error("[optimind-state] read failed", state.error.message);
@@ -92,7 +98,8 @@ export async function GET(request: NextRequest) {
   const edits = rows.filter((r) => !r.deleted_at && /^k\d{3}$/.test(r.id)).map(({ deleted_at, ...r }) => { void deleted_at; return r; });
   const places = rows.filter((r) => !r.deleted_at && r.id.startsWith("place:"))
     .map((r) => ({ id: r.id.slice(6), col: r.col, at: r.created_at, by: r.created_by }));
-  return reply({ user, ...out, cards: live, hidden, edits, places, log: log.data || [] });
+  if (sprints.error) console.error("[optimind-state] sprints read failed", sprints.error.message);
+  return reply({ user, ...out, cards: live, hidden, edits, places, sprints: sprints.data || [], log: log.data || [] });
 }
 
 export async function POST(request: NextRequest) {
@@ -189,6 +196,59 @@ export async function POST(request: NextRequest) {
     }
     await supabase.from(LOG).insert({ user_name: user.name, key: id, action: "edited card: " + title.slice(0, 120) });
     return reply({ ok: true, card: res.data });
+  }
+
+  const sp = body as { addSprint?: unknown; editSprint?: unknown; deleteSprint?: unknown };
+  if ((sp.addSprint && typeof sp.addSprint === "object") || (sp.editSprint && typeof sp.editSprint === "object")) {
+    const isAdd = !!sp.addSprint;
+    const x = (isAdd ? sp.addSprint : sp.editSprint) as Record<string, unknown>;
+    const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+    const id = str(x.id, 2);
+    const row = {
+      theme: str(x.theme, 120),
+      big_rock: str(x.bigRock, 500),
+      goal: str(x.goal, 2000),
+      meetings: str(x.meetings, 200) || "TBD",
+      cost: Math.round(Number(x.cost)),
+      start_date: str(x.start, 10),
+      end_date: str(x.end, 10),
+    };
+    if (!/^\d{2}$/.test(id) || !row.theme || !ISO_DATE.test(row.start_date) || !ISO_DATE.test(row.end_date) ||
+        row.end_date < row.start_date || !Number.isFinite(row.cost) || row.cost < 0 || row.cost > 1000000) {
+      return reply({ error: "invalid sprint" }, { status: 400 });
+    }
+    let res;
+    if (isAdd) {
+      res = await supabase.from(SPRINTS_T).insert({ id, ...row, created_by: user.name }).select(SPRINT_COLS).single();
+      if (res.error && res.error.code === "23505") return reply({ error: "that sprint number exists" }, { status: 409 });
+    } else {
+      res = await supabase.from(SPRINTS_T).update(row).eq("id", id).is("deleted_at", null).select(SPRINT_COLS).single();
+    }
+    if (res.error) {
+      console.error("[optimind-state] sprint save failed", res.error.message);
+      return reply({ error: "unavailable" }, { status: 503 });
+    }
+    await supabase.from(LOG).insert({ user_name: user.name, key: "sprint " + id, action: (isAdd ? "created" : "edited") + " Sprint " + id + ": " + row.theme.slice(0, 100) });
+    return reply({ ok: true, sprint: res.data });
+  }
+
+  if (typeof sp.deleteSprint === "string") {
+    const id = sp.deleteSprint;
+    if (!/^\d{2}$/.test(id)) return reply({ error: "bad sprint id" }, { status: 400 });
+    const [added, placed] = await Promise.all([
+      supabase.from(CARDS).select("id").eq("col", id).is("deleted_at", null).like("id", "k____").limit(1),
+      supabase.from(CARDS).select("id").eq("col", id).is("deleted_at", null).like("id", "place:%").limit(1),
+    ]);
+    if ((added.data || []).length || (placed.data || []).length) {
+      return reply({ error: "move or delete the sprint's cards first" }, { status: 409 });
+    }
+    const del = await supabase.from(SPRINTS_T).update({ deleted_at: now }).eq("id", id).is("deleted_at", null).select("id,theme");
+    if (del.error) return reply({ error: "unavailable" }, { status: 503 });
+    if (!del.data || !del.data.length) return reply({ error: "not found" }, { status: 404 });
+    // let the number be reused later
+    await supabase.from(SPRINTS_T).update({ id: id + "-deleted-" + Date.now() }).eq("id", id);
+    await supabase.from(LOG).insert({ user_name: user.name, key: "sprint " + id, action: "deleted Sprint " + id + ": " + String(del.data[0].theme).slice(0, 100) });
+    return reply({ ok: true });
   }
 
   const mv = (body as { moveCard?: unknown }).moveCard;

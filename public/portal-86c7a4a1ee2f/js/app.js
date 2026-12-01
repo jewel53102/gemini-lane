@@ -767,11 +767,84 @@ function applyBoardCards(data) {
     });
   });
 }
-function loadCardsCache() {
-  try { return JSON.parse(localStorage.getItem(LS_CARDS) || "null") || { cards: [], hidden: [], edits: [], places: [] }; }
-  catch (e) { return { cards: [], hidden: [], edits: [], places: [] }; }
+/* ---------- Sprints created in the browser ---------- */
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function fmtDateRange(a, b) {
+  const pa = a.split("-").map(Number), pb = b.split("-").map(Number);
+  const da = MONTHS[pa[1] - 1] + " " + pa[2], db = MONTHS[pb[1] - 1] + " " + pb[2];
+  return pa[0] === pb[0] ? da + " – " + db + ", " + pb[0] : da + ", " + pa[0] + " – " + db + ", " + pb[0];
 }
-applyBoardCards(loadCardsCache());
+function applyBoardSprints(list) {
+  if (!SPRINTS.__static) SPRINTS.__static = SPRINTS.slice();
+  const staticIds = SPRINTS.__static.map(function (x) { return x.id; });
+  const extra = (list || []).filter(function (r) { return staticIds.indexOf(r.id) === -1; }).map(function (r) {
+    return {
+      id: r.id, custom: true, createdBy: r.created_by || "", raw: r,
+      dates: fmtDateRange(r.start_date, r.end_date), start: r.start_date, end: r.end_date,
+      theme: escapeHTML(r.theme), bigRock: escapeHTML(r.big_rock || ""), goal: escapeHTML(r.goal || ""),
+      meetings: escapeHTML(r.meetings || "TBD"), cost: Number(r.cost) || 0, priorities: []
+    };
+  });
+  const all = SPRINTS.__static.concat(extra).sort(function (a, b) { return a.start < b.start ? -1 : a.start > b.start ? 1 : 0; });
+  SPRINTS.length = 0;
+  all.forEach(function (x) { SPRINTS.push(x); });
+}
+function applyBoard(data) {
+  applyBoardSprints((data && data.sprints) || []);
+  applyBoardCards(data);
+}
+function nextSprintId() {
+  let max = 0;
+  SPRINTS.forEach(function (s) { const n = Number(s.id); if (n > max) max = n; });
+  return (max + 1 < 10 ? "0" : "") + (max + 1);
+}
+/* Suggested dates for a new sprint: the day after the last sprint or buffer ends, two weeks long. */
+function nextSprintDates() {
+  let last = "";
+  SPRINTS.concat(BUFFERS).forEach(function (c) { if (c.end > last) last = c.end; });
+  const d = new Date(last + "T12:00:00");
+  d.setDate(d.getDate() + 1);
+  const e = new Date(d); e.setDate(e.getDate() + 13);
+  const iso = function (x) { return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+  return { start: iso(d), end: iso(e) };
+}
+function saveBoardSprint(isNew, fields) {
+  const body = {};
+  body[isNew ? "addSprint" : "editSprint"] = fields;
+  return fetch(SYNC_URL, {
+    method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify(body)
+  }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, body: j }; }); })
+    .catch(function () { return { ok: false, body: {} }; })
+    .then(function (res) {
+      if (!res.ok || !res.body.sprint) return res.body.error || "Couldn't save — check your connection and try again";
+      const cache = loadCardsCache();
+      cache.sprints = (cache.sprints || []).filter(function (x) { return x.id !== res.body.sprint.id; }).concat([res.body.sprint]);
+      try { localStorage.setItem(LS_CARDS, JSON.stringify(cache)); } catch (e) {}
+      applyBoard(cache);
+      return "";
+    });
+}
+function deleteBoardSprint(id) {
+  return fetch(SYNC_URL, {
+    method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+    body: JSON.stringify({ deleteSprint: id })
+  }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, body: j }; }); })
+    .catch(function () { return { ok: false, body: {} }; })
+    .then(function (res) {
+      if (!res.ok) return res.body.error || "Couldn't delete — check your connection and try again";
+      const cache = loadCardsCache();
+      cache.sprints = (cache.sprints || []).filter(function (x) { return x.id !== id; });
+      try { localStorage.setItem(LS_CARDS, JSON.stringify(cache)); } catch (e) {}
+      applyBoard(cache);
+      return "";
+    });
+}
+
+function loadCardsCache() {
+  try { return JSON.parse(localStorage.getItem(LS_CARDS) || "null") || { cards: [], hidden: [], edits: [], places: [], sprints: [] }; }
+  catch (e) { return { cards: [], hidden: [], edits: [], places: [], sprints: [] }; }
+}
+applyBoard(loadCardsCache());
 
 /* A column takes new cards until its last day has passed; the Backlog always does. */
 function columnIsOpen(colId) {
@@ -791,7 +864,7 @@ function addBoardCard(card) {
     const cache = loadCardsCache();
     cache.cards = (cache.cards || []).filter(function (k) { return k.id !== res.card.id; }).concat([res.card]);
     try { localStorage.setItem(LS_CARDS, JSON.stringify(cache)); } catch (e) {}
-    applyBoardCards(cache);
+    applyBoard(cache);
     return true;
   });
 }
@@ -850,7 +923,7 @@ function editBoardCard(id, fields) {
       cache.edits = (cache.edits || []).filter(function (e) { return e.id !== id; }).concat([res.card]);
     }
     try { localStorage.setItem(LS_CARDS, JSON.stringify(cache)); } catch (e) {}
-    applyBoardCards(cache);
+    applyBoard(cache);
     // move checkmarks to the steps' new positions
     const n = Math.max(oldSteps.length, newTexts.length);
     for (let j = 0; j < n; j++) {
@@ -891,7 +964,7 @@ function moveBoardCard(id, col, title) {
     const cache = loadCardsCache();
     cache.places = (cache.places || []).filter(function (pl) { return pl.id !== id; }).concat([res.place]);
     try { localStorage.setItem(LS_CARDS, JSON.stringify(cache)); } catch (e) {}
-    applyBoardCards(cache);
+    applyBoard(cache);
     return true;
   });
 }
@@ -907,7 +980,7 @@ function deleteBoardCard(id, title) {
     cache.edits = (cache.edits || []).filter(function (e) { return e.id !== id; });
     if (/^k\d{3}$/.test(id) && (cache.hidden || []).indexOf(id) === -1) cache.hidden = (cache.hidden || []).concat([id]);
     try { localStorage.setItem(LS_CARDS, JSON.stringify(cache)); } catch (e) {}
-    applyBoardCards(cache);
+    applyBoard(cache);
     return true;
   });
 }
@@ -983,11 +1056,11 @@ function syncFromServer() {
       if (firstUpload && ok) { try { localStorage.setItem(LS_UPLOADED, "1"); } catch (e) {} }
       let changed = false;
       if (Array.isArray(server.cards)) {
-        const nextCards = { cards: server.cards, hidden: server.hidden || [], edits: server.edits || [], places: server.places || [] };
+        const nextCards = { cards: server.cards, hidden: server.hidden || [], edits: server.edits || [], places: server.places || [], sprints: server.sprints || [] };
         if (JSON.stringify(nextCards) !== JSON.stringify(loadCardsCache())) {
           changed = true;
           try { localStorage.setItem(LS_CARDS, JSON.stringify(nextCards)); } catch (e) {}
-          applyBoardCards(nextCards);
+          applyBoard(nextCards);
         }
       }
       Object.keys(SYNC_STORES).forEach(function (store) {
@@ -1039,7 +1112,7 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
   // Another tab of this browser saved a change: redraw this one too
   window.addEventListener("storage", function (e) {
     if ([LS_STATUS, LS_CHECKS, LS_RECS, LS_CARDS].indexOf(e.key) === -1) return;
-    if (e.key === LS_CARDS) applyBoardCards(loadCardsCache());
+    if (e.key === LS_CARDS) applyBoard(loadCardsCache());
     clearTimeout(window.__boardStorageTimer);
     window.__boardStorageTimer = setTimeout(function () {
       if (typeof window.onBoardSynced === "function") window.onBoardSynced();

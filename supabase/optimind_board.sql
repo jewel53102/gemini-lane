@@ -46,3 +46,21 @@ create table if not exists public.optimind_board_cards (
 alter table public.optimind_board_cards enable row level security;
 revoke all on public.optimind_board_cards from anon, authenticated;
 grant select, insert, update, delete on public.optimind_board_cards to service_role;
+
+-- Sprints created from the browser (07, 08 …). Deleting sets deleted_at.
+create table if not exists public.optimind_board_sprints (
+  id          text primary key,
+  theme       text not null,
+  big_rock    text not null default '',
+  goal        text not null default '',
+  meetings    text not null default 'TBD',
+  cost        integer not null default 0,
+  start_date  date not null,
+  end_date    date not null,
+  created_by  text,
+  created_at  timestamptz not null default now(),
+  deleted_at  timestamptz
+);
+alter table public.optimind_board_sprints enable row level security;
+revoke all on public.optimind_board_sprints from anon, authenticated;
+grant select, insert, update, delete on public.optimind_board_sprints to service_role;

@@ -23,6 +23,13 @@
   .kadd-form input, .kadd-form textarea { font: inherit; font-size: 12.5px; font-weight: 400; color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; outline: none; resize: vertical; }
   .kadd-form input:focus, .kadd-form textarea:focus { border-color: var(--accent); }
   .kadd-actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .ksprint-form { margin-top: 12px; max-width: 640px; }
+  .ksprint-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+  .ksprint-grid .full { grid-column: 1 / -1; }
+  .ksprint-err { color: #b91c1c; font-size: 12px; }
+  .kcol-tools { display: inline-flex; gap: 2px; margin-left: 6px; }
+  .kcol-tools button { border: 0; background: rgba(255,255,255,.12); color: #fff; border-radius: 4px; font-size: 11px; line-height: 1; padding: 3px 5px; cursor: pointer; }
+  .kcol-tools button:hover { background: rgba(255,255,255,.28); }
   .kcol-divider { flex: 0 0 34px; display: flex; align-items: flex-start; justify-content: center; padding-top: 18px; border-left: 2px dashed var(--border); margin-left: 6px; }
   .kcol-divider span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
 </style>
@@ -52,6 +59,8 @@
       <div class="card-body">
         <div class="progress-track"><div class="progress-fill" id="board-progress-fill" style="width:0%"></div></div>
         <div class="progress-label" id="board-progress-label"></div>
+        <div style="margin-top:10px"><button class="btn btn-primary btn-sm" type="button" id="new-sprint-btn">+ New sprint</button></div>
+        <div id="sprint-form-slot"></div>
       </div>
     </div>
 
@@ -189,6 +198,56 @@
     });
   }
 
+  function openSprintForm(sprint) {
+    const slot = document.getElementById("sprint-form-slot");
+    const isNew = !sprint;
+    const d = isNew ? nextSprintDates() : { start: sprint.start, end: sprint.end };
+    const id = isNew ? nextSprintId() : sprint.id;
+    const raw = isNew ? {} : sprint.raw;
+    slot.innerHTML = '' +
+      '<form class="kadd-form ksprint-form">' +
+      '  <div style="font-weight:700;font-size:13px">' + (isNew ? 'New sprint: Sprint ' + id : 'Edit Sprint ' + id) + '</div>' +
+      '  <div class="ksprint-grid">' +
+      '    <label>Start date<input type="date" name="start" required></label>' +
+      '    <label>End date<input type="date" name="end" required></label>' +
+      '    <label class="full">Theme<input name="theme" required maxlength="120" placeholder="e.g. Marketing outreach"></label>' +
+      '    <label class="full">Big rock<input name="bigRock" maxlength="500" placeholder="The one outcome this sprint must deliver"></label>' +
+      '    <label>Price ($)<input type="number" name="cost" min="0" step="1" required></label>' +
+      '    <label>Meetings<input name="meetings" maxlength="200" placeholder="TBD"></label>' +
+      '    <label class="full">Goal<textarea name="goal" rows="2" maxlength="2000" placeholder="Optional"></textarea></label>' +
+      '  </div>' +
+      '  <div class="ksprint-err" data-err></div>' +
+      '  <div class="kadd-actions"><button class="btn btn-ghost btn-sm" type="button" data-cancel>Cancel</button><button class="btn btn-primary btn-sm" type="submit">' + (isNew ? 'Create sprint' : 'Save') + '</button></div>' +
+      '</form>';
+    const form = slot.querySelector("form");
+    const f = function (n) { return form.elements.namedItem(n); };
+    f("start").value = d.start; f("end").value = d.end;
+    f("theme").value = raw.theme || ""; f("bigRock").value = raw.big_rock || "";
+    f("cost").value = raw.cost != null ? raw.cost : 0; f("meetings").value = raw.meetings && raw.meetings !== "TBD" ? raw.meetings : "";
+    f("goal").value = raw.goal || "";
+    f(isNew ? "theme" : "start").focus();
+    form.querySelector("[data-cancel]").addEventListener("click", function () { slot.innerHTML = ""; closeForms(); });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const err = form.querySelector("[data-err]");
+      if (f("end").value < f("start").value) { err.textContent = "The end date is before the start date."; return; }
+      const btn = form.querySelector('[type="submit"]');
+      btn.disabled = true; btn.textContent = "Saving…";
+      saveBoardSprint(isNew, {
+        id: id, start: f("start").value, end: f("end").value, theme: f("theme").value, bigRock: f("bigRock").value,
+        cost: f("cost").value, meetings: f("meetings").value, goal: f("goal").value
+      }).then(function (msg) {
+        if (!msg) {
+          toast(isNew ? "Sprint " + id + " created for everyone" : "Sprint " + id + " updated");
+          slot.innerHTML = ""; closeForms();
+          const col = document.getElementById("sprint-" + id);
+          if (col) col.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+        } else { err.textContent = msg; btn.disabled = false; btn.textContent = isNew ? "Create sprint" : "Save"; }
+      });
+    });
+  }
+  document.getElementById("new-sprint-btn").addEventListener("click", function () { openSprintForm(null); });
+
   let redrawWaiting = false;
   function closeForms() {
     renderBoard();
@@ -264,7 +323,9 @@
       return '' +
         '<div class="kcol" id="sprint-' + s.id + '">' +
         '  <div class="kcol-hd">' +
-        '    <div class="kcol-badge-row"><span class="kcol-num">SPRINT ' + s.id + '</span><span class="kcol-dates">' + s.dates.replace(", 2026", "") + '</span></div>' +
+        '    <div class="kcol-badge-row"><span class="kcol-num">SPRINT ' + s.id + '</span><span class="kcol-dates">' + s.dates.replace(", 2026", "") +
+               (s.custom ? '<span class="kcol-tools"><button type="button" data-sprint-edit="' + s.id + '" title="Edit sprint" aria-label="Edit sprint">&#9998;</button><button type="button" data-sprint-del="' + s.id + '" title="Delete sprint" aria-label="Delete sprint">&times;</button></span>' : '') +
+               '</span></div>' +
         '    <div class="kcol-theme">' + s.theme + '</div>' +
         '    <div class="kcol-meta">' +
         '      <div><b>Big rock</b>' + s.bigRock + '</div>' +
@@ -318,6 +379,25 @@
         moveBoardCard(el.dataset.move, col, title).then(function (ok) {
           if (ok) { toast("Moved to " + label.replace(/ \(.*\)$/, "")); renderBoard(); updateBoardProgress(); }
           else { el.disabled = false; el.value = ""; toast("Couldn't move the card — check your connection and try again"); }
+        });
+      });
+    });
+    // browser-created sprints: edit / delete
+    board.querySelectorAll("[data-sprint-edit]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        const sp = SPRINTS.filter(function (x) { return x.id === el.dataset.sprintEdit; })[0];
+        if (sp) { openSprintForm(sp); document.getElementById("sprint-form-slot").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+      });
+    });
+    board.querySelectorAll("[data-sprint-del]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        const id = el.dataset.sprintDel;
+        const sp = SPRINTS.filter(function (x) { return x.id === id; })[0];
+        if (sp && sp.priorities.length) { toast("Move or delete this sprint's cards first"); return; }
+        if (!confirm("Delete Sprint " + id + " for everyone?")) return;
+        deleteBoardSprint(id).then(function (msg) {
+          if (!msg) { toast("Sprint " + id + " deleted"); renderBoard(); updateBoardProgress(); }
+          else toast(msg);
         });
       });
     });
