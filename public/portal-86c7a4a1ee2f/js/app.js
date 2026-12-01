@@ -720,36 +720,56 @@ function stepFromStored(st) {
 }
 function applyBoardCards(data) {
   const cards = (data && data.cards) || [], hidden = (data && data.hidden) || [];
-  const edits = {};
+  const edits = {}, places = {};
   ((data && data.edits) || []).forEach(function (e) { edits[e.id] = e; });
-  boardColumns().forEach(function (c) {
+  ((data && data.places) || []).forEach(function (pl) { places[pl.id] = pl; });
+  const cols = boardColumns();
+  // every card with the column it started in: original-plan cards first, in plan order
+  const all = [];
+  cols.forEach(function (c) {
     const col = c.obj;
     if (!col.__static) col.__static = (col.priorities || []).slice();
-    const kept = col.__static.filter(function (p) { return hidden.indexOf(p.id) === -1; }).map(function (p) {
+    col.__static.forEach(function (p, i) {
+      if (hidden.indexOf(p.id) !== -1) return;
       const e = edits[p.id];
-      if (!e) return p;
-      return {
+      const card = !e ? p : {
         id: p.id, edited: true, editedBy: e.created_by || "",
         title: escapeHTML(e.title), desc: escapeHTML(e.description || ""), tag: escapeHTML(e.tag || "New"),
         doneWhen: (e.done_when || []).map(stepFromStored)
       };
+      all.push({ card: card, home: c.id, order: [0, i, ""] });
     });
-    const added = cards.filter(function (k) { return k.col === c.id; }).map(function (k) {
-      return {
+  });
+  cards.forEach(function (k) {
+    all.push({
+      card: {
         id: k.id, custom: true, createdBy: k.created_by || "",
         title: escapeHTML(k.title), desc: escapeHTML(k.description || ""), tag: escapeHTML(k.tag || "New"),
         doneWhen: (k.done_when || []).map(stepFromStored)
-      };
+      },
+      home: k.col, order: [1, 0, k.created_at || ""]
     });
-    col.priorities = kept.concat(added);
-    col.priorities.forEach(function (p, i) {
+  });
+  // a moved card sits in its new column, after the cards already there
+  all.forEach(function (x) {
+    const pl = places[x.card.id];
+    x.col = x.home;
+    if (pl && pl.col !== x.home) { x.col = pl.col; x.order = [1, 0, pl.at || ""]; x.card.movedBy = pl.by || ""; }
+  });
+  cols.forEach(function (c) {
+    const mine = all.filter(function (x) { return x.col === c.id; });
+    mine.sort(function (a, b) {
+      return (a.order[0] - b.order[0]) || (a.order[1] - b.order[1]) || (a.order[2] < b.order[2] ? -1 : a.order[2] > b.order[2] ? 1 : 0);
+    });
+    c.obj.priorities = mine.map(function (x) { return x.card; });
+    c.obj.priorities.forEach(function (p, i) {
       p.badge = c.id === "BL" ? "Backlog" : ordinal(i + 1) + " Priority";
     });
   });
 }
 function loadCardsCache() {
-  try { return JSON.parse(localStorage.getItem(LS_CARDS) || "null") || { cards: [], hidden: [], edits: [] }; }
-  catch (e) { return { cards: [], hidden: [], edits: [] }; }
+  try { return JSON.parse(localStorage.getItem(LS_CARDS) || "null") || { cards: [], hidden: [], edits: [], places: [] }; }
+  catch (e) { return { cards: [], hidden: [], edits: [], places: [] }; }
 }
 applyBoardCards(loadCardsCache());
 
@@ -841,6 +861,41 @@ function editBoardCard(id, fields) {
   });
 }
 
+/* Columns a card can be moved into: sprints that haven't ended, then the Backlog. */
+function moveTargets() {
+  const out = [];
+  SPRINTS.forEach(function (s) {
+    if (columnIsOpen(s.id)) out.push({ id: s.id, label: "Sprint " + s.id + " (" + s.dates.replace(/, 20\d\d/g, "") + ")" });
+    BUFFERS.forEach(function (b) {
+      const next = (Number(s.id) + 1 < 10 ? "0" : "") + (Number(s.id) + 1);
+      if (b.position === "Between Sprint " + s.id + " and Sprint " + next && columnIsOpen(b.id)) {
+        out.push({ id: b.id, label: "Buffer " + b.id.replace(/^B/, "") + " (" + b.dates.replace(/, 20\d\d/g, "") + ")" });
+      }
+    });
+  });
+  out.sort(function (a, b) {
+    const ca = SPRINTS.concat(BUFFERS).filter(function (c) { return c.id === a.id; })[0];
+    const cb = SPRINTS.concat(BUFFERS).filter(function (c) { return c.id === b.id; })[0];
+    return ca.start < cb.start ? -1 : 1;
+  });
+  out.push({ id: "BL", label: "Backlog" });
+  return out;
+}
+
+function moveBoardCard(id, col, title) {
+  return fetch(SYNC_URL, {
+    method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+    body: JSON.stringify({ moveCard: { id: id, col: col, title: title } })
+  }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (res) {
+    if (!res || !res.place) return false;
+    const cache = loadCardsCache();
+    cache.places = (cache.places || []).filter(function (pl) { return pl.id !== id; }).concat([res.place]);
+    try { localStorage.setItem(LS_CARDS, JSON.stringify(cache)); } catch (e) {}
+    applyBoardCards(cache);
+    return true;
+  });
+}
+
 function deleteBoardCard(id, title) {
   return fetch(SYNC_URL, {
     method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
@@ -928,7 +983,7 @@ function syncFromServer() {
       if (firstUpload && ok) { try { localStorage.setItem(LS_UPLOADED, "1"); } catch (e) {} }
       let changed = false;
       if (Array.isArray(server.cards)) {
-        const nextCards = { cards: server.cards, hidden: server.hidden || [], edits: server.edits || [] };
+        const nextCards = { cards: server.cards, hidden: server.hidden || [], edits: server.edits || [], places: server.places || [] };
         if (JSON.stringify(nextCards) !== JSON.stringify(loadCardsCache())) {
           changed = true;
           try { localStorage.setItem(LS_CARDS, JSON.stringify(nextCards)); } catch (e) {}

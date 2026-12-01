@@ -12,6 +12,9 @@
   .kcard-del:hover { color: #b91c1c; background: #fee2e2; }
   .kcard-edit { border: 0; background: none; color: var(--text-3); font-size: 12px; line-height: 1; padding: 1px 3px; cursor: pointer; border-radius: 4px; }
   .kcard-edit:hover { color: var(--accent); background: #dbeafe; }
+  .kcard-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .kmove { font: inherit; font-size: 11px; color: var(--text-2); border: 1px solid var(--border); border-radius: 6px; padding: 2px 4px; background: #fff; max-width: 120px; cursor: pointer; }
+  .kmove:focus { border-color: var(--accent); outline: none; }
   .kcard-by { font-size: 10.5px; color: var(--text-3); margin: -2px 0 6px; }
   .kadd-btn { width: 100%; border: 1px dashed var(--border); background: transparent; color: var(--text-2); border-radius: 10px; padding: 9px; font: inherit; font-size: 12.5px; cursor: pointer; }
   .kadd-btn:hover { border-color: var(--accent); color: var(--accent); background: #fff; }
@@ -100,11 +103,20 @@
         '    <option value="complete"' + (status === "complete" ? " selected" : "") + '>Complete</option>' +
         '    <option value="blocked"' + (status === "blocked" ? " selected" : "") + '>Blocked</option>' +
         '  </select>' +
-        '  <span class="kcard-toggle" data-toggle="' + pid + '">' + stepsDone + ' / ' + (p.doneWhen || []).length + ' steps ▾</span>' +
+        '  <div class="kcard-foot"><span class="kcard-toggle" data-toggle="' + pid + '">' + stepsDone + ' / ' + (p.doneWhen || []).length + ' steps ▾</span>' + moveMenu(pid, colId) + '</div>' +
         '  <div class="kcard-checks" id="checks-' + pid + '">' + checksHTML + '</div>' +
         '</div>';
     }).join("");
     return { html: cards + addCardSlot(colId), done: doneCount };
+  }
+
+  function moveMenu(pid, colId) {
+    const targets = moveTargets().filter(function (t) { return t.id !== colId; });
+    if (!targets.length) return "";
+    return '<select class="kmove" data-move="' + pid + '" title="Move this card to another sprint or the Backlog" aria-label="Move card">' +
+      '<option value="">Move to…</option>' +
+      targets.map(function (t) { return '<option value="' + t.id + '">' + t.label + '</option>'; }).join("") +
+      '</select>';
   }
 
   function addCardSlot(colId) {
@@ -294,6 +306,20 @@
     // add-card buttons
     board.querySelectorAll("[data-add] .kadd-btn").forEach(function (el) {
       el.addEventListener("click", function () { openAddForm(el.parentNode); });
+    });
+    // move menus
+    board.querySelectorAll("[data-move]").forEach(function (el) {
+      el.addEventListener("change", function () {
+        const col = el.value;
+        if (!col) return;
+        const label = el.options[el.selectedIndex].textContent;
+        const title = el.closest(".kcard").querySelector("h4").textContent;
+        el.disabled = true;
+        moveBoardCard(el.dataset.move, col, title).then(function (ok) {
+          if (ok) { toast("Moved to " + label.replace(/ \(.*\)$/, "")); renderBoard(); updateBoardProgress(); }
+          else { el.disabled = false; el.value = ""; toast("Couldn't move the card — check your connection and try again"); }
+        });
+      });
     });
     // edit buttons
     board.querySelectorAll("[data-edit]").forEach(function (el) {

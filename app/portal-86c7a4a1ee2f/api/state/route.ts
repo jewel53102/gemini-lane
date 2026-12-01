@@ -11,11 +11,13 @@ import { portalUserFromHeader } from "../../../lib/portalAuth";
  *        or { replace: { status, checks, recs } } to restore a backup
  *        or { addCard: { col, title, desc, tag, doneWhen } }  -> { card }
  *        or { editCard: { id, title, desc, tag, doneWhen: [text | {text, link, note}] } }
+ *        or { moveCard: { id, col, title } }
  *        or { deleteCard: "<card id>", title }
  * Deleting a card from the original plan (k001–k999, defined in js/data.js) stores a
  * tombstone row in optimind_board_cards; GET lists those ids under "hidden".
  * Editing one stores its new text in a row with the same id (col "-"); GET lists
- * those under "edits".
+ * those under "edits". Moving any card stores a row with id "place:<card id>" whose
+ * col is the column it now sits in; GET lists those under "places".
  * Every change is attributed to the signed-in person in the log table.
  */
 
@@ -88,7 +90,9 @@ export async function GET(request: NextRequest) {
   const live = rows.filter((r) => !r.deleted_at && /^k\d{4}$/.test(r.id)).map(({ deleted_at, ...r }) => { void deleted_at; return r; });
   const hidden = rows.filter((r) => r.deleted_at && /^k\d{3}$/.test(r.id)).map((r) => r.id);
   const edits = rows.filter((r) => !r.deleted_at && /^k\d{3}$/.test(r.id)).map(({ deleted_at, ...r }) => { void deleted_at; return r; });
-  return reply({ user, ...out, cards: live, hidden, edits, log: log.data || [] });
+  const places = rows.filter((r) => !r.deleted_at && r.id.startsWith("place:"))
+    .map((r) => ({ id: r.id.slice(6), col: r.col, at: r.created_at, by: r.created_by }));
+  return reply({ user, ...out, cards: live, hidden, edits, places, log: log.data || [] });
 }
 
 export async function POST(request: NextRequest) {
@@ -120,7 +124,8 @@ export async function POST(request: NextRequest) {
       return reply({ error: "invalid card" }, { status: 400 });
     }
     for (let attempt = 0; attempt < 3; attempt++) {
-      const last = await supabase.from(CARDS).select("id").order("created_at", { ascending: false }).limit(200);
+      // highest browser-added id so far (k1001 … k9999 sort correctly as text)
+      const last = await supabase.from(CARDS).select("id").like("id", "k____").order("id", { ascending: false }).limit(1);
       let next = FIRST_BROWSER_CARD;
       for (const row of last.data || []) {
         const n = Number(String(row.id).slice(1));
@@ -184,6 +189,27 @@ export async function POST(request: NextRequest) {
     }
     await supabase.from(LOG).insert({ user_name: user.name, key: id, action: "edited card: " + title.slice(0, 120) });
     return reply({ ok: true, card: res.data });
+  }
+
+  const mv = (body as { moveCard?: unknown }).moveCard;
+  if (mv && typeof mv === "object") {
+    const m = mv as { id?: unknown; col?: unknown; title?: unknown };
+    const id = typeof m.id === "string" ? m.id : "";
+    const col = typeof m.col === "string" ? m.col : "";
+    const label = typeof m.title === "string" ? m.title.slice(0, 200) : id;
+    if (!/^k\d{3,4}$/.test(id) || !COL_ID.test(col)) return reply({ error: "invalid move" }, { status: 400 });
+    const card = await supabase.from(CARDS).select("deleted_at").eq("id", id).maybeSingle();
+    if (card.data && card.data.deleted_at) return reply({ error: "card was deleted" }, { status: 404 });
+    const up = await supabase.from(CARDS).upsert(
+      { id: "place:" + id, col, title: label, created_by: user.name, created_at: now, deleted_at: null },
+      { onConflict: "id" },
+    ).select("id,col,created_at,created_by").single();
+    if (up.error) {
+      console.error("[optimind-state] move card failed", up.error.message);
+      return reply({ error: "unavailable" }, { status: 503 });
+    }
+    await supabase.from(LOG).insert({ user_name: user.name, key: id, value: col, action: "moved card: " + label.slice(0, 120) + " → " + col });
+    return reply({ ok: true, place: { id, col, at: up.data.created_at, by: up.data.created_by } });
   }
 
   if (typeof b.deleteCard === "string") {
