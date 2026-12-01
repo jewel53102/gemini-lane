@@ -30,3 +30,19 @@ revoke all on public.optimind_board_log from anon, authenticated;
 grant select, insert, update, delete on public.optimind_board_state to service_role;
 grant select, insert, update, delete on public.optimind_board_log to service_role;
 grant usage, select on sequence public.optimind_board_log_id_seq to service_role;
+
+-- Cards added from the browser (k1001, k1002 …). Deleting sets deleted_at.
+create table if not exists public.optimind_board_cards (
+  id           text primary key,
+  col          text not null,
+  title        text not null,
+  description  text not null default '',
+  tag          text not null default 'New',
+  done_when    jsonb not null default '[]'::jsonb,
+  created_by   text,
+  created_at   timestamptz not null default now(),
+  deleted_at   timestamptz
+);
+alter table public.optimind_board_cards enable row level security;
+revoke all on public.optimind_board_cards from anon, authenticated;
+grant select, insert, update, delete on public.optimind_board_cards to service_role;

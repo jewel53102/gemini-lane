@@ -694,6 +694,86 @@ const SYNC_STORES = { status: LS_STATUS, checks: LS_CHECKS, recs: LS_RECS };
 let SHARED_USER = null;
 let syncInFlight = null;
 
+/* ---------- Cards added or deleted in the browser ----------
+   Added cards (k1001 …) and the ids of deleted cards come from the shared board
+   and are merged into SPRINTS / BUFFERS / BACKLOG, so every page sees them. */
+const LS_CARDS = "optimind_dash_cards"; // { cards: [...], hidden: [...] } last seen on the shared board
+
+function escapeHTML(v) {
+  return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function ordinal(n) {
+  const s = ["th", "st", "nd", "rd"], v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+function boardColumns() {
+  const cols = SPRINTS.concat(BUFFERS).map(function (c) { return { id: c.id, obj: c }; });
+  if (typeof BACKLOG !== "undefined") cols.push({ id: "BL", obj: BACKLOG });
+  return cols;
+}
+function applyBoardCards(data) {
+  const cards = (data && data.cards) || [], hidden = (data && data.hidden) || [];
+  boardColumns().forEach(function (c) {
+    const col = c.obj;
+    if (!col.__static) col.__static = (col.priorities || []).slice();
+    const kept = col.__static.filter(function (p) { return hidden.indexOf(p.id) === -1; });
+    const added = cards.filter(function (k) { return k.col === c.id; }).map(function (k) {
+      return {
+        id: k.id, custom: true, createdBy: k.created_by || "",
+        title: escapeHTML(k.title), desc: escapeHTML(k.description || ""), tag: escapeHTML(k.tag || "New"),
+        doneWhen: (k.done_when || []).map(escapeHTML)
+      };
+    });
+    col.priorities = kept.concat(added);
+    col.priorities.forEach(function (p, i) {
+      p.badge = c.id === "BL" ? "Backlog" : ordinal(i + 1) + " Priority";
+    });
+  });
+}
+function loadCardsCache() {
+  try { return JSON.parse(localStorage.getItem(LS_CARDS) || "null") || { cards: [], hidden: [] }; }
+  catch (e) { return { cards: [], hidden: [] }; }
+}
+applyBoardCards(loadCardsCache());
+
+/* A column takes new cards until its last day has passed; the Backlog always does. */
+function columnIsOpen(colId) {
+  if (colId === "BL") return true;
+  const col = SPRINTS.concat(BUFFERS).filter(function (c) { return c.id === colId; })[0];
+  if (!col || !col.end) return false;
+  const d = new Date(), today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  return col.end >= today;
+}
+
+function addBoardCard(card) {
+  return fetch(SYNC_URL, {
+    method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+    body: JSON.stringify({ addCard: card })
+  }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (res) {
+    if (!res || !res.card) return false;
+    const cache = loadCardsCache();
+    cache.cards = (cache.cards || []).filter(function (k) { return k.id !== res.card.id; }).concat([res.card]);
+    try { localStorage.setItem(LS_CARDS, JSON.stringify(cache)); } catch (e) {}
+    applyBoardCards(cache);
+    return true;
+  });
+}
+
+function deleteBoardCard(id, title) {
+  return fetch(SYNC_URL, {
+    method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+    body: JSON.stringify({ deleteCard: id, title: title })
+  }).then(function (r) { return r.ok; }).catch(function () { return false; }).then(function (ok) {
+    if (!ok) return false;
+    const cache = loadCardsCache();
+    cache.cards = (cache.cards || []).filter(function (k) { return k.id !== id; });
+    if (/^k\d{3}$/.test(id) && (cache.hidden || []).indexOf(id) === -1) cache.hidden = (cache.hidden || []).concat([id]);
+    try { localStorage.setItem(LS_CARDS, JSON.stringify(cache)); } catch (e) {}
+    applyBoardCards(cache);
+    return true;
+  });
+}
+
 function loadPending() {
   try { const a = JSON.parse(localStorage.getItem(LS_PENDING) || "[]"); return Array.isArray(a) ? a : []; }
   catch (e) { return []; }
@@ -764,6 +844,14 @@ function syncFromServer() {
     return done.then(function (ok) {
       if (firstUpload && ok) { try { localStorage.setItem(LS_UPLOADED, "1"); } catch (e) {} }
       let changed = false;
+      if (Array.isArray(server.cards)) {
+        const nextCards = { cards: server.cards, hidden: server.hidden || [] };
+        if (JSON.stringify(nextCards) !== JSON.stringify(loadCardsCache())) {
+          changed = true;
+          try { localStorage.setItem(LS_CARDS, JSON.stringify(nextCards)); } catch (e) {}
+          applyBoardCards(nextCards);
+        }
+      }
       Object.keys(SYNC_STORES).forEach(function (store) {
         const before = JSON.stringify(loadJSON(SYNC_STORES[store]));
         const next = server[store] || {};
@@ -812,7 +900,8 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
   document.addEventListener("DOMContentLoaded", function () { syncFromServer(); });
   // Another tab of this browser saved a change: redraw this one too
   window.addEventListener("storage", function (e) {
-    if ([LS_STATUS, LS_CHECKS, LS_RECS].indexOf(e.key) === -1) return;
+    if ([LS_STATUS, LS_CHECKS, LS_RECS, LS_CARDS].indexOf(e.key) === -1) return;
+    if (e.key === LS_CARDS) applyBoardCards(loadCardsCache());
     clearTimeout(window.__boardStorageTimer);
     window.__boardStorageTimer = setTimeout(function () {
       if (typeof window.onBoardSynced === "function") window.onBoardSynced();

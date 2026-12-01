@@ -6,6 +6,21 @@
 <title>OptiMind Dashboard — Sprints</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<style>
+  .kcard-top-r { display: flex; align-items: center; gap: 4px; }
+  .kcard-del { border: 0; background: none; color: var(--text-3); font-size: 15px; line-height: 1; padding: 0 2px; cursor: pointer; border-radius: 4px; }
+  .kcard-del:hover { color: #b91c1c; background: #fee2e2; }
+  .kcard-by { font-size: 10.5px; color: var(--text-3); margin: -2px 0 6px; }
+  .kadd-btn { width: 100%; border: 1px dashed var(--border); background: transparent; color: var(--text-2); border-radius: 10px; padding: 9px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .kadd-btn:hover { border-color: var(--accent); color: var(--accent); background: #fff; }
+  .kadd-form { background: #fff; border: 1px solid var(--accent); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 7px; }
+  .kadd-form label { font-size: 10.5px; font-weight: 600; color: var(--text-2); display: flex; flex-direction: column; gap: 3px; }
+  .kadd-form input, .kadd-form textarea { font: inherit; font-size: 12.5px; font-weight: 400; color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; outline: none; resize: vertical; }
+  .kadd-form input:focus, .kadd-form textarea:focus { border-color: var(--accent); }
+  .kadd-actions { display: flex; gap: 6px; justify-content: flex-end; }
+  .kcol-divider { flex: 0 0 34px; display: flex; align-items: flex-start; justify-content: center; padding-top: 18px; border-left: 2px dashed var(--border); margin-left: 6px; }
+  .kcol-divider span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
+</style>
 </head>
 <body>
 
@@ -71,8 +86,10 @@
       const stepsDone = (p.doneWhen || []).filter(function (_, cIdx) { return getCheck(checkId(colId, pIdx, cIdx)); }).length;
       return '' +
         '<div class="kcard ' + STATUS_CLASS[status] + '" data-pid="' + pid + '">' +
-        '  <div class="kcard-top"><span class="kcard-badge">' + p.badge + '</span><span class="kcard-tag">' + p.tag + '</span></div>' +
+        '  <div class="kcard-top"><span class="kcard-badge">' + p.badge + '</span><span class="kcard-top-r"><span class="kcard-tag">' + p.tag + '</span>' +
+        '<button class="kcard-del" type="button" data-del="' + pid + '" title="Delete this card" aria-label="Delete card">&times;</button></span></div>' +
         '  <h4 class="' + (status === "complete" ? "done" : "") + '">' + p.title + '</h4>' +
+        (p.custom && p.createdBy ? '  <div class="kcard-by">Added by ' + escapeHTML(p.createdBy) + '</div>' : '') +
         '  <p>' + p.desc + '</p>' +
         '  <select class="fsel kcard-status" data-status="' + pid + '">' +
         '    <option value="planned"' + (status === "planned" ? " selected" : "") + '>Planned</option>' +
@@ -84,7 +101,49 @@
         '  <div class="kcard-checks" id="checks-' + pid + '">' + checksHTML + '</div>' +
         '</div>';
     }).join("");
-    return { html: cards, done: doneCount };
+    return { html: cards + addCardSlot(colId), done: doneCount };
+  }
+
+  function addCardSlot(colId) {
+    if (!columnIsOpen(colId)) return "";
+    return '<div class="kadd" data-add="' + colId + '"><button class="kadd-btn" type="button">+ Add card</button></div>';
+  }
+
+  function openAddForm(slot) {
+    const colId = slot.dataset.add;
+    slot.innerHTML = '' +
+      '<form class="kadd-form">' +
+      '  <label>Title<input name="title" required maxlength="200" placeholder="What needs doing"></label>' +
+      '  <label>Description<textarea name="desc" rows="2" maxlength="2000" placeholder="Optional"></textarea></label>' +
+      '  <label>Done when — one step per line<textarea name="steps" rows="3" placeholder="Optional"></textarea></label>' +
+      '  <label>Tag<input name="tag" maxlength="40" value="New"></label>' +
+      '  <div class="kadd-actions"><button class="btn btn-ghost btn-sm" type="button" data-cancel>Cancel</button><button class="btn btn-primary btn-sm" type="submit">Add card</button></div>' +
+      '</form>';
+    const form = slot.querySelector("form");
+    form.elements.namedItem("title").focus();
+    form.querySelector("[data-cancel]").addEventListener("click", function () { closeForms(); });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const btn = form.querySelector('[type="submit"]');
+      btn.disabled = true; btn.textContent = "Adding…";
+      addBoardCard({
+        col: colId,
+        title: form.elements.namedItem("title").value,
+        desc: form.elements.namedItem("desc").value,
+        tag: form.elements.namedItem("tag").value,
+        doneWhen: form.elements.namedItem("steps").value.split("\n")
+      }).then(function (ok) {
+        if (ok) { toast("Card added for everyone"); closeForms(); }
+        else { btn.disabled = false; btn.textContent = "Add card"; toast("Couldn't add the card — check your connection and try again"); }
+      });
+    });
+  }
+
+  let redrawWaiting = false;
+  function closeForms() {
+    renderBoard();
+    updateBoardProgress();
+    redrawWaiting = false;
   }
 
   function renderBufferColumn(b) {
@@ -101,7 +160,7 @@
       '  </div>' +
       '  <div class="kcol-body">' + ((b.priorities || []).length
             ? '<p class="kcol-buffer-note">' + b.note + '</p>' + renderCards(b.id, b.priorities).html
-            : '<p class="kcol-buffer-note"><strong>Contents: TBD.</strong> ' + b.note + '</p>') + '</div>' +
+            : '<p class="kcol-buffer-note"><strong>Contents: TBD.</strong> ' + b.note + '</p>' + addCardSlot(b.id)) + '</div>' +
       '</div>';
   }
 
@@ -120,14 +179,33 @@
       '  </div>' +
       '  <div class="kcol-body">' +
       '    <p class="kcol-buffer-note">' + BACKLOG.note + '</p>' +
-           (ps.length ? renderCards("BL", ps).html : '') +
+           (ps.length ? renderCards("BL", ps).html : addCardSlot("BL")) +
       '  </div>' +
       '</div>';
   }
 
   function renderBoard() {
     const board = document.getElementById("board");
-    board.innerHTML = SPRINTS.map(function (s) {
+    // Sprints and buffers in date order; finished ones move after the Backlog
+    const columns = [];
+    SPRINTS.forEach(function (s) {
+      columns.push({ col: s, html: renderSprintColumn(s) });
+      const next = (Number(s.id) + 1 < 10 ? "0" : "") + (Number(s.id) + 1);
+      BUFFERS.filter(function (b) { return b.position === "Between Sprint " + s.id + " and Sprint " + next; })
+        .forEach(function (b) { columns.push({ col: b, html: renderBufferColumn(b) }); });
+    });
+    const open = columns.filter(function (c) { return columnIsOpen(c.col.id); });
+    const done = columns.filter(function (c) { return !columnIsOpen(c.col.id); });
+    board.innerHTML =
+      open.map(function (c) { return c.html; }).join("") +
+      renderBacklogColumn() +
+      (done.length
+        ? '<div class="kcol-divider"><span>Completed sprints</span></div>' + done.map(function (c) { return c.html; }).join("")
+        : "");
+    bindBoard(board);
+  }
+
+  function renderSprintColumn(s) {
       const r = renderCards(s.id, s.priorities);
       const cards = r.html, doneCount = r.done;
 
@@ -149,10 +227,10 @@
         '    <div class="progress-label">' + doneCount + ' / ' + s.priorities.length + ' complete</div>' +
         '  </div>' +
         '  <div class="kcol-body">' + cards + '</div>' +
-        '</div>' +
-        BUFFERS.filter(function (b) { return b.position === "Between Sprint " + s.id + " and Sprint " + (function (n) { return (n < 10 ? "0" : "") + n; })(Number(s.id) + 1); }).map(renderBufferColumn).join("");
-    }).join("") + renderBacklogColumn();
+        '</div>';
+  }
 
+  function bindBoard(board) {
     // bind status selects
     board.querySelectorAll("[data-status]").forEach(function (el) {
       el.addEventListener("change", function () {
@@ -173,6 +251,24 @@
         const totalChecks = card.querySelectorAll("[data-check]").length;
         const doneChecksCount = card.querySelectorAll("[data-check]:checked").length;
         card.querySelector(".kcard-toggle").textContent = doneChecksCount + " / " + totalChecks + " steps " + (card.querySelector(".kcard-checks").classList.contains("open") ? "▴" : "▾");
+      });
+    });
+    // add-card buttons
+    board.querySelectorAll("[data-add] .kadd-btn").forEach(function (el) {
+      el.addEventListener("click", function () { openAddForm(el.parentNode); });
+    });
+    // delete buttons
+    board.querySelectorAll("[data-del]").forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const card = el.closest(".kcard");
+        const title = card.querySelector("h4").textContent;
+        if (!confirm('Delete "' + title + '" for everyone? Its status and checked steps are removed too.')) return;
+        el.disabled = true;
+        deleteBoardCard(el.dataset.del, title).then(function (ok) {
+          if (ok) { toast("Card deleted"); renderBoard(); updateBoardProgress(); }
+          else { el.disabled = false; toast("Couldn't delete the card — check your connection and try again"); }
+        });
       });
     });
     // bind toggles
@@ -198,6 +294,8 @@
 
   // Redraw when the shared board brings in someone else's changes (keeps open step lists open)
   window.onBoardSynced = function () {
+    // don't wipe a card someone is typing; redraw once the form closes
+    if (document.querySelector(".kadd-form")) { redrawWaiting = true; return; }
     const open = Array.prototype.map.call(document.querySelectorAll(".kcard-checks.open"), function (el) { return el.id; });
     const sx = document.getElementById("board").scrollLeft;
     renderBoard();

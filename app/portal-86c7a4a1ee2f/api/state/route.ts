@@ -4,10 +4,15 @@ import { portalUserFromHeader } from "../../../lib/portalAuth";
 
 /*
  * Shared sprint-board progress for the OptiMind portal (Supabase tables
- * optimind_board_state and optimind_board_log — see supabase/optimind_board.sql).
- *   GET  -> { user, status, checks, recs, log }
+ * optimind_board_state, optimind_board_log and optimind_board_cards — see
+ * supabase/optimind_board.sql).
+ *   GET  -> { user, status, checks, recs, cards, log }
  *   POST -> { changes: [{ store, key, value }] }   value null clears the entry
  *        or { replace: { status, checks, recs } } to restore a backup
+ *        or { addCard: { col, title, desc, tag, doneWhen } }  -> { card }
+ *        or { deleteCard: "<card id>", title }
+ * Deleting a card from the original plan (k001–k999, defined in js/data.js) stores a
+ * tombstone row in optimind_board_cards; GET lists those ids under "hidden".
  * Every change is attributed to the signed-in person in the log table.
  */
 
@@ -15,6 +20,10 @@ export const dynamic = "force-dynamic";
 
 const STATE = "optimind_board_state";
 const LOG = "optimind_board_log";
+const CARDS = "optimind_board_cards";
+const CARD_COLS = "id,col,title,description,tag,done_when,created_by,created_at";
+const COL_ID = /^(\d{2}|B\d{1,2}|BL)$/;
+const FIRST_BROWSER_CARD = 1001; // cards added in the browser are k1001, k1002 …
 
 type Store = "status" | "checks" | "recs";
 const STORES: Store[] = ["status", "checks", "recs"];
@@ -56,9 +65,10 @@ export async function GET(request: NextRequest) {
   const supabase = db();
   if (!supabase) return reply({ error: "not configured" }, { status: 503 });
 
-  const [state, log] = await Promise.all([
+  const [state, log, cards] = await Promise.all([
     supabase.from(STATE).select("store,key,value").limit(10000),
     supabase.from(LOG).select("at,user_name,store,key,value,action").order("id", { ascending: false }).limit(50),
+    supabase.from(CARDS).select(CARD_COLS + ",deleted_at").order("created_at", { ascending: true }).limit(2000),
   ]);
   if (state.error) {
     console.error("[optimind-state] read failed", state.error.message);
@@ -70,7 +80,11 @@ export async function GET(request: NextRequest) {
     if (!STORES.includes(store)) continue;
     out[store][row.key] = store === "checks" ? true : row.value;
   }
-  return reply({ user, ...out, log: log.data || [] });
+  if (cards.error) console.error("[optimind-state] cards read failed", cards.error.message);
+  const rows = (cards.data || []) as unknown as ({ id: string; deleted_at: string | null } & Record<string, unknown>)[];
+  const live = rows.filter((r) => !r.deleted_at && /^k\d{4}$/.test(r.id)).map(({ deleted_at, ...r }) => { void deleted_at; return r; });
+  const hidden = rows.filter((r) => r.deleted_at && /^k\d{3}$/.test(r.id)).map((r) => r.id);
+  return reply({ user, ...out, cards: live, hidden, log: log.data || [] });
 }
 
 export async function POST(request: NextRequest) {
@@ -86,6 +100,66 @@ export async function POST(request: NextRequest) {
     return reply({ error: "bad json" }, { status: 400 });
   }
   const now = new Date().toISOString();
+  const b = body as { addCard?: unknown; deleteCard?: unknown };
+
+  if (b.addCard && typeof b.addCard === "object") {
+    const c = b.addCard as { col?: unknown; title?: unknown; desc?: unknown; tag?: unknown; doneWhen?: unknown };
+    const col = typeof c.col === "string" ? c.col : "";
+    const title = typeof c.title === "string" ? c.title.trim() : "";
+    const desc = typeof c.desc === "string" ? c.desc.trim() : "";
+    const tag = typeof c.tag === "string" && c.tag.trim() ? c.tag.trim() : "New";
+    const steps = Array.isArray(c.doneWhen)
+      ? c.doneWhen.filter((x): x is string => typeof x === "string").map((x) => x.trim()).filter(Boolean)
+      : [];
+    if (!COL_ID.test(col) || !title || title.length > 200 || desc.length > 2000 || tag.length > 40 ||
+        steps.length > 20 || steps.some((x) => x.length > 500)) {
+      return reply({ error: "invalid card" }, { status: 400 });
+    }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const last = await supabase.from(CARDS).select("id").order("created_at", { ascending: false }).limit(200);
+      let next = FIRST_BROWSER_CARD;
+      for (const row of last.data || []) {
+        const n = Number(String(row.id).slice(1));
+        if (Number.isFinite(n) && n >= next) next = n + 1;
+      }
+      const row = { id: "k" + next, col, title, description: desc, tag, done_when: steps, created_by: user.name };
+      const ins = await supabase.from(CARDS).insert(row).select(CARD_COLS).single();
+      if (!ins.error) {
+        await supabase.from(LOG).insert({ user_name: user.name, key: row.id, action: "added card: " + title.slice(0, 120) + " (" + col + ")" });
+        return reply({ ok: true, card: ins.data });
+      }
+      if (ins.error.code !== "23505") {
+        console.error("[optimind-state] add card failed", ins.error.message);
+        return reply({ error: "unavailable" }, { status: 503 });
+      }
+    }
+    return reply({ error: "busy, try again" }, { status: 409 });
+  }
+
+  if (typeof b.deleteCard === "string") {
+    const id = b.deleteCard;
+    const given = (body as { title?: unknown }).title;
+    const label = typeof given === "string" ? given.slice(0, 200) : id;
+    if (/^k\d{4}$/.test(id)) {
+      // added in the browser: mark deleted
+      const upd = await supabase.from(CARDS).update({ deleted_at: now }).eq("id", id).is("deleted_at", null).select("id,title");
+      if (upd.error) return reply({ error: "unavailable" }, { status: 503 });
+      if (!upd.data || !upd.data.length) return reply({ error: "not found" }, { status: 404 });
+    } else if (/^k\d{3}$/.test(id)) {
+      // from the original plan: record a tombstone so the board hides it
+      const up = await supabase.from(CARDS).upsert(
+        { id, col: "-", title: label, created_by: user.name, deleted_at: now },
+        { onConflict: "id" },
+      );
+      if (up.error) return reply({ error: "unavailable" }, { status: 503 });
+    } else {
+      return reply({ error: "bad card id" }, { status: 400 });
+    }
+    await supabase.from(STATE).delete().eq("store", "status").eq("key", id);
+    await supabase.from(STATE).delete().eq("store", "checks").like("key", id + "-c%");
+    await supabase.from(LOG).insert({ user_name: user.name, key: id, action: "deleted card: " + label.slice(0, 120) });
+    return reply({ ok: true });
+  }
 
   if (body.replace && typeof body.replace === "object") {
     const rep = body.replace as Record<string, Record<string, unknown>>;
