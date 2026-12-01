@@ -711,17 +711,34 @@ function boardColumns() {
   if (typeof BACKLOG !== "undefined") cols.push({ id: "BL", obj: BACKLOG });
   return cols;
 }
+function stepFromStored(st) {
+  if (typeof st === "string") return escapeHTML(st);
+  const o = { text: escapeHTML(st.text) };
+  if (st.link) o.link = escapeHTML(st.link);
+  if (st.note) o.note = escapeHTML(st.note);
+  return o;
+}
 function applyBoardCards(data) {
   const cards = (data && data.cards) || [], hidden = (data && data.hidden) || [];
+  const edits = {};
+  ((data && data.edits) || []).forEach(function (e) { edits[e.id] = e; });
   boardColumns().forEach(function (c) {
     const col = c.obj;
     if (!col.__static) col.__static = (col.priorities || []).slice();
-    const kept = col.__static.filter(function (p) { return hidden.indexOf(p.id) === -1; });
+    const kept = col.__static.filter(function (p) { return hidden.indexOf(p.id) === -1; }).map(function (p) {
+      const e = edits[p.id];
+      if (!e) return p;
+      return {
+        id: p.id, edited: true, editedBy: e.created_by || "",
+        title: escapeHTML(e.title), desc: escapeHTML(e.description || ""), tag: escapeHTML(e.tag || "New"),
+        doneWhen: (e.done_when || []).map(stepFromStored)
+      };
+    });
     const added = cards.filter(function (k) { return k.col === c.id; }).map(function (k) {
       return {
         id: k.id, custom: true, createdBy: k.created_by || "",
         title: escapeHTML(k.title), desc: escapeHTML(k.description || ""), tag: escapeHTML(k.tag || "New"),
-        doneWhen: (k.done_when || []).map(escapeHTML)
+        doneWhen: (k.done_when || []).map(stepFromStored)
       };
     });
     col.priorities = kept.concat(added);
@@ -731,8 +748,8 @@ function applyBoardCards(data) {
   });
 }
 function loadCardsCache() {
-  try { return JSON.parse(localStorage.getItem(LS_CARDS) || "null") || { cards: [], hidden: [] }; }
-  catch (e) { return { cards: [], hidden: [] }; }
+  try { return JSON.parse(localStorage.getItem(LS_CARDS) || "null") || { cards: [], hidden: [], edits: [] }; }
+  catch (e) { return { cards: [], hidden: [], edits: [] }; }
 }
 applyBoardCards(loadCardsCache());
 
@@ -759,6 +776,71 @@ function addBoardCard(card) {
   });
 }
 
+/* Plain text of a card field as shown (for filling the edit form). */
+function plainText(html) {
+  const d = document.createElement("div");
+  d.innerHTML = html == null ? "" : String(html);
+  return d.textContent;
+}
+function findCard(id) {
+  let found = null;
+  boardColumns().forEach(function (c) { (c.obj.priorities || []).forEach(function (p) { if (p.id === id) found = p; }); });
+  return found;
+}
+
+/* Save new text for a card. Each new step is matched to an old one (same text, or
+   else the same position), so its checkmark, document link and note carry over. */
+function editBoardCard(id, fields) {
+  const card = findCard(id);
+  if (!card) return Promise.resolve(false);
+  const oldSteps = (card.doneWhen || []).map(function (st) {
+    return typeof st === "string" ? { text: plainText(st) } : { text: plainText(st.text), link: st.link ? plainText(st.link) : "", note: st.note ? plainText(st.note) : "" };
+  });
+  const newTexts = (fields.doneWhen || []).map(function (t) { return String(t).trim(); }).filter(Boolean);
+  const used = {}, from = [];
+  newTexts.forEach(function (t, j) {
+    let i = -1;
+    oldSteps.forEach(function (o, k) { if (i === -1 && !used[k] && o.text === t) i = k; });
+    from[j] = i;
+    if (i !== -1) used[i] = true;
+  });
+  newTexts.forEach(function (t, j) {
+    if (from[j] === -1 && j < oldSteps.length && !used[j]) { from[j] = j; used[j] = true; }
+  });
+  const steps = newTexts.map(function (t, j) {
+    const o = from[j] === -1 ? null : oldSteps[from[j]];
+    if (o && (o.link || o.note)) {
+      const step = { text: t };
+      if (o.link) step.link = o.link;
+      if (o.note) step.note = o.note;
+      return step;
+    }
+    return t;
+  });
+  const wasChecked = oldSteps.map(function (_, i) { return getCheck(id + "-c" + i); });
+  return fetch(SYNC_URL, {
+    method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+    body: JSON.stringify({ editCard: { id: id, title: fields.title, desc: fields.desc, tag: fields.tag, doneWhen: steps } })
+  }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (res) {
+    if (!res || !res.card) return false;
+    const cache = loadCardsCache();
+    if (/^k\d{4}$/.test(id)) {
+      cache.cards = (cache.cards || []).map(function (k) { return k.id === id ? res.card : k; });
+    } else {
+      cache.edits = (cache.edits || []).filter(function (e) { return e.id !== id; }).concat([res.card]);
+    }
+    try { localStorage.setItem(LS_CARDS, JSON.stringify(cache)); } catch (e) {}
+    applyBoardCards(cache);
+    // move checkmarks to the steps' new positions
+    const n = Math.max(oldSteps.length, newTexts.length);
+    for (let j = 0; j < n; j++) {
+      const want = j < newTexts.length && from[j] !== -1 ? wasChecked[from[j]] : false;
+      if (want !== getCheck(id + "-c" + j)) setCheck(id + "-c" + j, want);
+    }
+    return true;
+  });
+}
+
 function deleteBoardCard(id, title) {
   return fetch(SYNC_URL, {
     method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
@@ -767,6 +849,7 @@ function deleteBoardCard(id, title) {
     if (!ok) return false;
     const cache = loadCardsCache();
     cache.cards = (cache.cards || []).filter(function (k) { return k.id !== id; });
+    cache.edits = (cache.edits || []).filter(function (e) { return e.id !== id; });
     if (/^k\d{3}$/.test(id) && (cache.hidden || []).indexOf(id) === -1) cache.hidden = (cache.hidden || []).concat([id]);
     try { localStorage.setItem(LS_CARDS, JSON.stringify(cache)); } catch (e) {}
     applyBoardCards(cache);
@@ -845,7 +928,7 @@ function syncFromServer() {
       if (firstUpload && ok) { try { localStorage.setItem(LS_UPLOADED, "1"); } catch (e) {} }
       let changed = false;
       if (Array.isArray(server.cards)) {
-        const nextCards = { cards: server.cards, hidden: server.hidden || [] };
+        const nextCards = { cards: server.cards, hidden: server.hidden || [], edits: server.edits || [] };
         if (JSON.stringify(nextCards) !== JSON.stringify(loadCardsCache())) {
           changed = true;
           try { localStorage.setItem(LS_CARDS, JSON.stringify(nextCards)); } catch (e) {}

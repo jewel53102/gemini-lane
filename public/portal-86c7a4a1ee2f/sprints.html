@@ -10,6 +10,8 @@
   .kcard-top-r { display: flex; align-items: center; gap: 4px; }
   .kcard-del { border: 0; background: none; color: var(--text-3); font-size: 15px; line-height: 1; padding: 0 2px; cursor: pointer; border-radius: 4px; }
   .kcard-del:hover { color: #b91c1c; background: #fee2e2; }
+  .kcard-edit { border: 0; background: none; color: var(--text-3); font-size: 12px; line-height: 1; padding: 1px 3px; cursor: pointer; border-radius: 4px; }
+  .kcard-edit:hover { color: var(--accent); background: #dbeafe; }
   .kcard-by { font-size: 10.5px; color: var(--text-3); margin: -2px 0 6px; }
   .kadd-btn { width: 100%; border: 1px dashed var(--border); background: transparent; color: var(--text-2); border-radius: 10px; padding: 9px; font: inherit; font-size: 12.5px; cursor: pointer; }
   .kadd-btn:hover { border-color: var(--accent); color: var(--accent); background: #fff; }
@@ -87,6 +89,7 @@
       return '' +
         '<div class="kcard ' + STATUS_CLASS[status] + '" data-pid="' + pid + '">' +
         '  <div class="kcard-top"><span class="kcard-badge">' + p.badge + '</span><span class="kcard-top-r"><span class="kcard-tag">' + p.tag + '</span>' +
+        '<button class="kcard-edit" type="button" data-edit="' + pid + '" title="Edit this card" aria-label="Edit card">&#9998;</button>' +
         '<button class="kcard-del" type="button" data-del="' + pid + '" title="Delete this card" aria-label="Delete card">&times;</button></span></div>' +
         '  <h4 class="' + (status === "complete" ? "done" : "") + '">' + p.title + '</h4>' +
         (p.custom && p.createdBy ? '  <div class="kcard-by">Added by ' + escapeHTML(p.createdBy) + '</div>' : '') +
@@ -135,6 +138,41 @@
       }).then(function (ok) {
         if (ok) { toast("Card added for everyone"); closeForms(); }
         else { btn.disabled = false; btn.textContent = "Add card"; toast("Couldn't add the card — check your connection and try again"); }
+      });
+    });
+  }
+
+  function openEditForm(cardEl) {
+    const id = cardEl.dataset.pid;
+    const p = findCard(id);
+    if (!p) return;
+    const steps = (p.doneWhen || []).map(function (st) { return plainText(typeof st === "string" ? st : st.text); });
+    cardEl.innerHTML = '' +
+      '<form class="kadd-form" style="border:0;padding:0">' +
+      '  <label>Title<input name="title" required maxlength="200"></label>' +
+      '  <label>Description<textarea name="desc" rows="4" maxlength="2000"></textarea></label>' +
+      '  <label>Done when — one step per line<textarea name="steps" rows="' + Math.min(Math.max(steps.length + 1, 3), 12) + '"></textarea></label>' +
+      '  <label>Tag<input name="tag" maxlength="40"></label>' +
+      '  <div class="kadd-actions"><button class="btn btn-ghost btn-sm" type="button" data-cancel>Cancel</button><button class="btn btn-primary btn-sm" type="submit">Save</button></div>' +
+      '</form>';
+    const form = cardEl.querySelector("form");
+    const f = function (n) { return form.elements.namedItem(n); };
+    f("title").value = plainText(p.title);
+    f("desc").value = plainText(p.desc);
+    f("steps").value = steps.join("\n");
+    f("tag").value = plainText(p.tag);
+    f("title").focus();
+    form.querySelector("[data-cancel]").addEventListener("click", function () { closeForms(); });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const btn = form.querySelector('[type="submit"]');
+      btn.disabled = true; btn.textContent = "Saving…";
+      editBoardCard(id, {
+        title: f("title").value, desc: f("desc").value, tag: f("tag").value,
+        doneWhen: f("steps").value.split("\n")
+      }).then(function (ok) {
+        if (ok) { toast("Card updated for everyone"); closeForms(); }
+        else { btn.disabled = false; btn.textContent = "Save"; toast("Couldn't save — check your connection and try again"); }
       });
     });
   }
@@ -256,6 +294,15 @@
     // add-card buttons
     board.querySelectorAll("[data-add] .kadd-btn").forEach(function (el) {
       el.addEventListener("click", function () { openAddForm(el.parentNode); });
+    });
+    // edit buttons
+    board.querySelectorAll("[data-edit]").forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (document.querySelector(".kadd-form")) closeForms();
+        const card = board.querySelector('[data-pid="' + el.dataset.edit + '"]');
+        if (card) openEditForm(card);
+      });
     });
     // delete buttons
     board.querySelectorAll("[data-del]").forEach(function (el) {

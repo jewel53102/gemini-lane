@@ -10,9 +10,12 @@ import { portalUserFromHeader } from "../../../lib/portalAuth";
  *   POST -> { changes: [{ store, key, value }] }   value null clears the entry
  *        or { replace: { status, checks, recs } } to restore a backup
  *        or { addCard: { col, title, desc, tag, doneWhen } }  -> { card }
+ *        or { editCard: { id, title, desc, tag, doneWhen: [text | {text, link, note}] } }
  *        or { deleteCard: "<card id>", title }
  * Deleting a card from the original plan (k001–k999, defined in js/data.js) stores a
  * tombstone row in optimind_board_cards; GET lists those ids under "hidden".
+ * Editing one stores its new text in a row with the same id (col "-"); GET lists
+ * those under "edits".
  * Every change is attributed to the signed-in person in the log table.
  */
 
@@ -84,7 +87,8 @@ export async function GET(request: NextRequest) {
   const rows = (cards.data || []) as unknown as ({ id: string; deleted_at: string | null } & Record<string, unknown>)[];
   const live = rows.filter((r) => !r.deleted_at && /^k\d{4}$/.test(r.id)).map(({ deleted_at, ...r }) => { void deleted_at; return r; });
   const hidden = rows.filter((r) => r.deleted_at && /^k\d{3}$/.test(r.id)).map((r) => r.id);
-  return reply({ user, ...out, cards: live, hidden, log: log.data || [] });
+  const edits = rows.filter((r) => !r.deleted_at && /^k\d{3}$/.test(r.id)).map(({ deleted_at, ...r }) => { void deleted_at; return r; });
+  return reply({ user, ...out, cards: live, hidden, edits, log: log.data || [] });
 }
 
 export async function POST(request: NextRequest) {
@@ -134,6 +138,52 @@ export async function POST(request: NextRequest) {
       }
     }
     return reply({ error: "busy, try again" }, { status: 409 });
+  }
+
+  const e = (body as { editCard?: unknown }).editCard;
+  if (e && typeof e === "object") {
+    const c = e as { id?: unknown; title?: unknown; desc?: unknown; tag?: unknown; doneWhen?: unknown };
+    const id = typeof c.id === "string" ? c.id : "";
+    const title = typeof c.title === "string" ? c.title.trim() : "";
+    const desc = typeof c.desc === "string" ? c.desc.trim() : "";
+    const tag = typeof c.tag === "string" && c.tag.trim() ? c.tag.trim() : "New";
+    const raw = Array.isArray(c.doneWhen) ? c.doneWhen : [];
+    const steps: (string | { text: string; link?: string; note?: string })[] = [];
+    for (const st of raw) {
+      if (typeof st === "string") { if (st.trim()) steps.push(st.trim()); continue; }
+      if (!st || typeof st !== "object") continue;
+      const o = st as { text?: unknown; link?: unknown; note?: unknown };
+      const text = typeof o.text === "string" ? o.text.trim() : "";
+      if (!text) continue;
+      const step: { text: string; link?: string; note?: string } = { text };
+      if (typeof o.link === "string" && /^[\w./#-]{1,300}$/.test(o.link)) step.link = o.link;
+      if (typeof o.note === "string" && o.note.length <= 1000) step.note = o.note;
+      steps.push(step);
+    }
+    if (!/^k\d{3,4}$/.test(id) || !title || title.length > 200 || desc.length > 2000 || tag.length > 40 ||
+        steps.length > 20 || steps.some((x) => (typeof x === "string" ? x : x.text).length > 500)) {
+      return reply({ error: "invalid card" }, { status: 400 });
+    }
+    const existing = await supabase.from(CARDS).select("id,deleted_at").eq("id", id).maybeSingle();
+    if (existing.error) return reply({ error: "unavailable" }, { status: 503 });
+    if (existing.data && existing.data.deleted_at) return reply({ error: "card was deleted" }, { status: 404 });
+    let res;
+    if (/^k\d{4}$/.test(id)) {
+      if (!existing.data) return reply({ error: "not found" }, { status: 404 });
+      res = await supabase.from(CARDS).update({ title, description: desc, tag, done_when: steps }).eq("id", id).select(CARD_COLS).single();
+    } else {
+      // a card from the original plan: store the edited version alongside it
+      res = await supabase.from(CARDS).upsert(
+        { id, col: "-", title, description: desc, tag, done_when: steps, created_by: user.name, deleted_at: null },
+        { onConflict: "id" },
+      ).select(CARD_COLS).single();
+    }
+    if (res.error) {
+      console.error("[optimind-state] edit card failed", res.error.message);
+      return reply({ error: "unavailable" }, { status: 503 });
+    }
+    await supabase.from(LOG).insert({ user_name: user.name, key: id, action: "edited card: " + title.slice(0, 120) });
+    return reply({ ok: true, card: res.data });
   }
 
   if (typeof b.deleteCard === "string") {
