@@ -19,7 +19,7 @@ const SPRINTS = [
     cost: 2000, meetings: "Aug 12, 2–4pm ET · Aug 14, 11am–1pm ET",
     goal: "Your new specialist has something to land on, and two long-running irritations disappear.",
     priorities: [
-      { badge: "1st Priority", title: "Minimum viable hire package", desc: "Role definition, client workflow written once, week-one schedule and a reference sheet — before her first week.", tag: "Rec 4, 9",
+      { id: "k001", badge: "1st Priority", title: "Minimum viable hire package", desc: "Role definition, client workflow written once, week-one schedule and a reference sheet — before her first week.", tag: "Rec 4, 9",
         doneWhen: [
           "A role definition exists on one page: which client types, session load, non-session responsibilities, and what stays with you.",
           "The client workflow is written once, end to end: intake → data collection → goal-setting → provider coordination → session cadence → graduation.",
@@ -29,21 +29,21 @@ const SPRINTS = [
           "A weekly one-to-one and a supervision slot are on the calendar before she starts.",
           "A reference sheet points to the client folder structure, forms and tools."
         ]},
-      { badge: "2nd Priority", title: "Research notetaking software", desc: "Shortlist AI notetakers that write straight into the client record, ahead of the Sprint 02 decision.", tag: "Rec 3",
+      { id: "k002", badge: "2nd Priority", title: "Research notetaking software", desc: "Shortlist AI notetakers that write straight into the client record, ahead of the Sprint 02 decision.", tag: "Rec 3",
         doneWhen: [
           "A shortlist of notetaking software exists, evaluated against that requirement."
         ]},
-      { badge: "3rd Priority", title: "Research CRM software", desc: "Shortlist practice-management platforms ahead of the Sprint 03 decision.", tag: "Rec 6",
+      { id: "k003", badge: "3rd Priority", title: "Research CRM software", desc: "Shortlist practice-management platforms ahead of the Sprint 03 decision.", tag: "Rec 6",
         doneWhen: [
           "Multiple CRM systems are investigated, with a document comparing the benefits and drawbacks of each."
         ]},
-      { badge: "4th Priority", title: "Research in-house employment contract drafting", desc: "Fractional HR Specialists quoted $2,000 to draft the new hire's employment contracts. Gemini Lane will research using ChatGPT and Claude whether these can be drawn up in-house first.", tag: "Part 1 §05",
+      { id: "k004", badge: "4th Priority", title: "Research in-house employment contract drafting", desc: "Fractional HR Specialists quoted $2,000 to draft the new hire's employment contracts. Gemini Lane will research using ChatGPT and Claude whether these can be drawn up in-house first.", tag: "Part 1 §05",
         doneWhen: [
           "A list exists of every document a first hire actually requires: offer letter, employment agreement, and any state-required notices.",
           "Draft versions are produced using ChatGPT and Claude and reviewed for adequacy.",
           "A recommendation is given: draft in-house, or take the Fractional HR Specialists' $2,000 quote."
         ]},
-      { badge: "5th Priority", title: "New-employer financial prep", desc: "Sarah's own conversation with her CPA — confirm unemployment insurance registration, workers' comp, and payroll setup for a first employee before her first paycheck. Not a Gemini Lane deliverable.", tag: "Part 1 §07",
+      { id: "k005", badge: "5th Priority", title: "New-employer financial prep", desc: "Sarah's own conversation with her CPA — confirm unemployment insurance registration, workers' comp, and payroll setup for a first employee before her first paycheck. Not a Gemini Lane deliverable.", tag: "Part 1 §07",
         doneWhen: [
           "A conversation is had with your CPA about unemployment insurance registration and workers' comp requirements for a first employee.",
           "What's already handled by your current payroll service, versus what still needs to be set up, is confirmed.",
@@ -57,14 +57,14 @@ const SPRINTS = [
     cost: 1200, meetings: "Decision session — week of Aug 31 · Week One support, Sep 8–12",
     goal: "The SOP and onboarding set stops being a draft. Every open question is answered or explicitly parked, the documents go to Sarah\u2019s Google Drive as final, and the specialist hired Sep 4 starts the following week against a plan that already exists.",
     priorities: [
-      { badge: "1st Priority", title: "Close every open question in the SOP and onboarding set", desc: "One working session against a single register of every TBD, placeholder and unresolved decision across the nineteen documents — answered, or explicitly parked with a named owner and date.", tag: "Rec 4, 10",
+      { id: "k006", badge: "1st Priority", title: "Close every open question in the SOP and onboarding set", desc: "One working session against a single register of every TBD, placeholder and unresolved decision across the nineteen documents — answered, or explicitly parked with a named owner and date.", tag: "Rec 4, 10",
         doneWhen: [
           { text: "A single register lists every open question and outstanding to-do across the SOP and onboarding set, grouped by document, with an owner against each.", link: "OptiMind-Open-Items-Register.html" },
           { text: "Sarah has worked through the register in one sitting and given a decision on each item, or parked it with a date.", link: "OptiMind-Open-Items-Register.html", note: "In progress \u2014 22 of 72 answered Aug 31, covering the safety protocol, time off, communication norms, advocacy flagging and company email. 50 remain." },
           "Every parked item is visibly marked in the document itself, so a reader knows it is open rather than assuming it is settled.",
           { text: "The items requiring an attorney (non-compete, mandated-reporter status, EEO thresholds, record retention) are separated out and sent as one bundle, not one at a time.", link: "sops/_archive/Attorney-Review-Checklist.html", note: "Done \u2014 consolidated Aug 31 into the Attorney Review Checklist: sixteen questions in four groups, each with the document it blocks and the current working position." }
         ]},
-      { badge: "2nd Priority", title: "Pre-hire paperwork ready to sign by Sep 4", desc: "Offer letter, employment agreement and confidentiality agreement carrying real terms — name, start date, compensation, schedule — not placeholders, before the offer goes out.", tag: "Rec 4",
+      { id: "k007", badge: "2nd Priority", title: "Pre-hire paperwork ready to sign by Sep 4", desc: "Offer letter, employment agreement and confidentiality agreement carrying real terms — name, start date, compensation, schedule — not placeholders, before the offer goes out.", tag: "Rec 4",
         doneWhen: [
           { text: "Compensation structure and amount, pay frequency, schedule and start date are decided and written into the Offer Letter and Employment Agreement.", link: "onboarding/_archive/Offer-Letter.html" },
           { text: "The candidate\u2019s name and the acceptance deadline are filled in.", link: "onboarding/_archive/Offer-Letter.html" },
@@ -72,7 +72,7 @@ const SPRINTS = [
           { text: "The Confidentiality & Data-Handling Agreement states the approved storage locations, the personal-device rule and the post-employment duration.", link: "onboarding/_archive/Confidentiality-and-Data-Handling-Agreement.html", note: "Storage locations named Aug 31 (Drive, Workspace, PandaDoc, Zoom, Calendly, JotForms). Personal-device rule and post-employment duration are still open \u2014 both attorney items." },
           "All three documents are exported clean, with no TBD markers visible to the candidate."
         ]},
-      { badge: "3rd Priority", title: "Publish the finalized set to Google Drive", desc: "The whole SOP and onboarding library, final and versioned, in the folder structure Sarah will actually use — with anything still open clearly flagged rather than silently left blank.", tag: "Rec 4, 5",
+      { id: "k008", badge: "3rd Priority", title: "Publish the finalized set to Google Drive", desc: "The whole SOP and onboarding library, final and versioned, in the folder structure Sarah will actually use — with anything still open clearly flagged rather than silently left blank.", tag: "Rec 4, 5",
         doneWhen: [
           { text: "The folder structure in the Internal Reference Sheet is confirmed by Sarah and built in Drive.", link: "sops/Internal-Reference-Sheet.html" },
           "Every document is exported to Drive in final form — PDF for anything signed or client-facing, editable for anything Sarah maintains.",
@@ -80,7 +80,7 @@ const SPRINTS = [
           "A single table of contents points to every document and states which are final and which are provisional.",
           "The stale OptiMind-SOPs-Export copy is retired, so there is only one live set."
         ]},
-      { badge: "4th Priority", title: "Week One onboarding support (Sep 8–12)", desc: "Everything in the Week-One Onboarding Schedule — pre-day-one provisioning through the Day 5 one-to-one — supported directly by Gemini Lane.", tag: "Rec 4, 10",
+      { id: "k009", badge: "4th Priority", title: "Week One onboarding support (Sep 8–12)", desc: "Everything in the Week-One Onboarding Schedule — pre-day-one provisioning through the Day 5 one-to-one — supported directly by Gemini Lane.", tag: "Rec 4, 10",
         doneWhen: [
           { text: "Before day one: company email created with signature, Calendly seat with all four event types, calendar sync to Sarah, Zoom seat, document and client-file access granted, weekly one-to-one on the calendar.", link: "sops/Week-One-Onboarding-Schedule.html", note: "Email format confirmed as firstname@optimind-es.com. Calendar sync now follows the Calendar Access Procedure in the Internal Reference Sheet. The company phone line is still blocked on an attorney answer." },
           "Employment paperwork signed and filed before the first day, not during it.",
@@ -88,14 +88,14 @@ const SPRINTS = [
           "Every account and tool the specialist needs in week one is confirmed working before Sep 8, not discovered missing on the day.",
           "A short end-of-week debrief records what the schedule got wrong, so week two is corrected rather than repeated."
         ]},
-      { badge: "5th Priority", title: "Caseload ramp curve, weeks 1–8", desc: "Replace the placeholder ramp table in the Week-One Onboarding Schedule with the real week-by-week hour targets, agreed with Sarah.", tag: "Rec 4",
+      { id: "k010", badge: "5th Priority", title: "Caseload ramp curve, weeks 1–8", desc: "Replace the placeholder ramp table in the Week-One Onboarding Schedule with the real week-by-week hour targets, agreed with Sarah.", tag: "Rec 4",
         doneWhen: [
           { text: "A target billable-hours figure exists for each of weeks 1 through 8, ending at the confirmed ~30 hours.", link: "sops/Week-One-Onboarding-Schedule.html" },
           "Which clients Sarah hands off, and in which week, is named against the curve rather than left to be worked out later.",
           "The curve accounts for the mock-session and shadowing weeks that carry no billable load.",
           { text: "The Week-One Onboarding Schedule and the Role Definition both reflect the same numbers.", link: "sops/Role-Definition-and-Responsibilities.html" }
         ]},
-      { badge: "6th Priority", title: "Client resource documents \u2014 inventory and draft the missing set", desc: "The Client Resources page lists twenty-five documents the specialist works from. Three of them exist. These are the forms and worksheets her caseload actually runs on.", tag: "Rec 4, 7",
+      { id: "k011", badge: "6th Priority", title: "Client resource documents \u2014 inventory and draft the missing set", desc: "The Client Resources page lists twenty-five documents the specialist works from. Three of them exist. These are the forms and worksheets her caseload actually runs on.", tag: "Rec 4, 7",
         doneWhen: [
           { text: "Every client resource document is inventoried against what actually exists \u2014 today 3 of 25 have a file behind them.", link: "client-resources.html", note: "New-client set 12 documents, established-client set 11, plus the document-collection checklist." },
           { text: "The New Client Intake Form is confirmed as the live version, and whether it serves all three client types or only adults.", link: "forms/OptiMind-Adult-Intake-Form.html", note: "Filed under Adult, but listed as an all-client-types document \u2014 one of these is wrong." },
@@ -105,7 +105,7 @@ const SPRINTS = [
           { text: "The established-client worksheets are inventoried and prioritized by client type, with a target sprint against each.", link: "client-resources.html", note: "Middle & high school 7, college 3, adult 1 \u2014 none drafted yet. Not all of these belong in Sprint 02." },
           { text: "Every document that gets drafted is linked from the Client Resources page, so nothing exists only in a folder.", link: "client-resources.html" }
         ]},
-      { badge: "7th Priority", title: "One-page data-handling policy", desc: "What's held, where it lives, who can access it — signed by the new hire before day one.", tag: "Rec 5",
+      { id: "k012", badge: "7th Priority", title: "One-page data-handling policy", desc: "What's held, where it lives, who can access it — signed by the new hire before day one.", tag: "Rec 5",
         doneWhen: [
           "One page states what client data is held, where it lives, who can access it, and how long it is kept.",
           "The new specialist has signed against it.",
@@ -119,7 +119,7 @@ const SPRINTS = [
     cost: 3000, meetings: "TBD",
     goal: "The record of what has been taught stops living in session notes, a MailChimp-powered email campaign goes out to leads and past clients to recover cancellations and get sessions rebooked, Gamma moves toward retirement via Claude, client data finally has a tested backup, and the platform question is settled against Monday.com \u2014 CRM and document tracking \u2014 so the next sprint can build rather than shop.",
     priorities: [
-      { badge: "1st Priority", title: "Monday.com — scope, licensing and fit decision", desc: "Monday.com is the named candidate for client-record and practice-management software — serving as OptiMind's CRM and as the repository for tracking client documents and case files. PandaDoc, Calendly and QuickBooks stay as separate tools alongside it. Test it against the criteria below with a real client file before the build sprint commits to it.", tag: "Rec 6",
+      { id: "k013", badge: "1st Priority", title: "Monday.com — scope, licensing and fit decision", desc: "Monday.com is the named candidate for client-record and practice-management software — serving as OptiMind's CRM and as the repository for tracking client documents and case files. PandaDoc, Calendly and QuickBooks stay as separate tools alongside it. Test it against the criteria below with a real client file before the build sprint commits to it.", tag: "Rec 6",
         doneWhen: [
           "A written list exists of what the system must hold: contact and family details, intake responses, session history and notes, documents, service agreement, scheduling, invoicing, curriculum coverage, referral source, and dated deadlines attached to a client or case.",
           "Monday.com has been demoed with a real client file loaded — not a sales walkthrough — and tested against six criteria: one screen per client; handles minors and family units; supports migration; can hold a dated, reminding deadline against a client record; tracks and organizes client documents/case files as a repository; and exposes a documented API or native automation for connecting to PandaDoc, Calendly and MailChimp.",
@@ -129,7 +129,7 @@ const SPRINTS = [
           "A named fallback is recorded in case Monday fails a hard criterion, so the build sprint is not blocked.",
           "Monday, MailChimp and Zapier accounts are opened directly under OptiMind's own billing and ownership — not a Gemini Lane account transferred later — so Sarah has full control and every invoice lands with her from day one."
         ]},
-      { badge: "2nd Priority", title: "Email marketing campaign — win back cancellations & fill Kyerra's caseload", desc: "Sarah's focus has shifted: recent cancellations plus Kyerra's new open caseload capacity mean the priority is getting sessions rebooked, not just gathering new leads. Build and send a full email marketing campaign to current leads and past clients/resources using MailChimp, continuing into Sprint 04 as the Monday–MailChimp integration comes online.", tag: "Rec 13, 21",
+      { id: "k014", badge: "2nd Priority", title: "Email marketing campaign — win back cancellations & fill Kyerra's caseload", desc: "Sarah's focus has shifted: recent cancellations plus Kyerra's new open caseload capacity mean the priority is getting sessions rebooked, not just gathering new leads. Build and send a full email marketing campaign to current leads and past clients/resources using MailChimp, continuing into Sprint 04 as the Monday–MailChimp integration comes online.", tag: "Rec 13, 21",
         doneWhen: [
           "A send list is compiled from current leads and past clients/resources, with consent/opt-out handled correctly.",
           "MailChimp is set up as the sending platform for full email marketing campaigns, under OptiMind's own account and billing.",
@@ -138,24 +138,24 @@ const SPRINTS = [
           "A decision is recorded on the ongoing send cadence, and how this connects to the Sprint 09 three-touch follow-up sequence once that's built.",
           { text: "Cost/scope impact of pulling this forward — plus the new MailChimp and Zapier subscriptions — is flagged with Sarah; this is additional scope and additional recurring cost inside Sprint 03's existing budget unless she agrees to adjust it.", link: "OptiMind-Open-Items-Register.html" }
         ]},
-      { badge: "3rd Priority", title: "How-to capture for SOP documentation", desc: "Step-by-step visual guides recorded once while the work is being done — Scribe or equivalent — so the written SOPs are backed by something a new hire can follow click by click.", tag: "Rec 4",
+      { id: "k015", badge: "3rd Priority", title: "How-to capture for SOP documentation", desc: "Step-by-step visual guides recorded once while the work is being done — Scribe or equivalent — so the written SOPs are backed by something a new hire can follow click by click.", tag: "Rec 4",
         doneWhen: [
           "A capture tool is selected — Scribe Pro Personal runs $25/seat/month annual, $35 monthly; the free tier is web-only with no desktop capture.",
           { text: "The recurring tasks worth capturing are listed first: booking through Calendly, running a session in Zoom, filing a session note, updating the curriculum tracker, sending the teacher and therapist templates, invoicing.", link: "sops/Client-Workflow-Intake-to-Graduation.html" },
           "Each captured guide is exported and linked from the SOP document it belongs to, rather than living only inside the tool.",
           { text: "A rule is written for who records a new guide when a process changes, so the library does not go stale the moment the engagement ends.", link: "sops/Organization-and-Labeling-Standards.html" }
         ]},
-      { badge: "4th Priority", title: "Get access to Sarah's Calendly to set up Workflows", desc: "The reminder and reschedule-follow-up automation above runs through Calendly Workflows — that needs admin access to Sarah's account, not just booking-level access.", tag: "Parent Terms of Service §2",
+      { id: "k016", badge: "4th Priority", title: "Get access to Sarah's Calendly to set up Workflows", desc: "The reminder and reschedule-follow-up automation above runs through Calendly Workflows — that needs admin access to Sarah's account, not just booking-level access.", tag: "Parent Terms of Service §2",
         doneWhen: [
           "Sarah has granted admin or workflow-editing access to her Calendly account, not just the ability to book against it.",
           "Calendly's plan tier is confirmed to include Workflows — it's a paid-tier feature, so this is checked before building anything on top of it.",
           "A test Workflow is built and fires correctly on a real event type before it's relied on for parent-session reminders."
         ]},
-      { badge: "5th Priority", title: "Research automation tool", desc: "Evaluate native platform automation vs. a dedicated tool, against CRM and dashboard integration.", tag: "Rec 6, Part 1 §02",
+      { id: "k017", badge: "5th Priority", title: "Research automation tool", desc: "Evaluate native platform automation vs. a dedicated tool, against CRM and dashboard integration.", tag: "Rec 6, Part 1 §02",
         doneWhen: [
           "A shortlist of automation tools is investigated — native platform automation versus a dedicated tool — evaluated against CRM and dashboard integration."
         ]},
-      { badge: "6th Priority", title: "Build and populate the referral register", desc: "One record per provider or school. Ninety percent of closed business currently runs on memory alone.", tag: "Rec 11",
+      { id: "k018", badge: "6th Priority", title: "Build and populate the referral register", desc: "One record per provider or school. Ninety percent of closed business currently runs on memory alone.", tag: "Rec 11",
         doneWhen: [
           "One record per provider, school or practice, inside the platform.",
           "Each holds: organisation and individual, relationship type, last contact, next planned contact, clients referred, clients closed, and revenue attributed to date.",
@@ -169,7 +169,7 @@ const SPRINTS = [
     cost: 3000, meetings: "TBD",
     goal: "Monday.com is built and customized by Gemini Lane as both CRM and document repository \u2014 most of the sprint goes here \u2014 while the email marketing campaign started in Sprint 03 scales into a repeatable, Monday-connected operation via MailChimp and Zapier. The session-notes chain is automated now that there is a record for notes to land in, and account ownership for Monday, MailChimp and Zapier is confirmed under OptiMind. The scheduling cycle, dashboard scope, advocacy tracking and analytics get worked out in parallel.",
     priorities: [
-      { badge: "1st Priority", title: "Build and configure Monday.com — Part 1", desc: "Gemini Lane builds and customizes Monday.com directly — CRM boards, document/case-file tracking structure, automations and the client/family record structure — rather than Sarah building it personally. PandaDoc, Calendly and QuickBooks stay in place as separate tools, connected in via integration. This takes most of the sprint. Part 2 follows in Sprint 05.", tag: "Rec 6, 16",
+      { id: "k019", badge: "1st Priority", title: "Build and configure Monday.com — Part 1", desc: "Gemini Lane builds and customizes Monday.com directly — CRM boards, document/case-file tracking structure, automations and the client/family record structure — rather than Sarah building it personally. PandaDoc, Calendly and QuickBooks stay in place as separate tools, connected in via integration. This takes most of the sprint. Part 2 follows in Sprint 05.", tag: "Rec 6, 16",
         doneWhen: [
           "Monday.com is licensed and paid for at the agreed seat count, with the data terms read.",
           "Monday CRM boards, document/case-file tracking structure, columns/views and client/family record structure are built and customized by Gemini Lane.",
@@ -179,7 +179,7 @@ const SPRINTS = [
           "Deadline handling is configured before any client data is entered: a deadline field or task type that attaches to a client record, carries an owner, and reminds ahead of the date.",
           "Monday, MailChimp and Zapier account ownership and billing are confirmed as live under OptiMind — not Gemini Lane — with Sarah able to log in and see every invoice herself."
         ]},
-      { badge: "2nd Priority", title: "Set up and configure FloDesk & workflows", desc: "FloDesk replaces MailChimp as OptiMind's email marketing platform. Set up the account, bring the audience across, and build the automated workflows the campaign will run on.", tag: "Rec 13, 21",
+      { id: "k020", badge: "2nd Priority", title: "Set up and configure FloDesk & workflows", desc: "FloDesk replaces MailChimp as OptiMind's email marketing platform. Set up the account, bring the audience across, and build the automated workflows the campaign will run on.", tag: "Rec 13, 21",
         doneWhen: [
           "A FloDesk account is open under OptiMind's own billing and ownership, with Sarah able to log in and see every invoice herself.",
           "Current leads and past clients/resources are imported into FloDesk and segmented, with consent/opt-out carried over correctly.",
@@ -187,26 +187,26 @@ const SPRINTS = [
           "The automated workflows the campaign needs are built in FloDesk and tested end to end before they're relied on.",
           "Any MailChimp account opened in Sprint 03 is cancelled once FloDesk is confirmed working, so the two aren't both billing."
         ]},
-      { badge: "3rd Priority", title: "Set up First Email Blast for Parents", desc: "A new mass email sent through FloDesk to leads and clients — the first blast out of the new platform.", tag: "Rec 13, 21",
+      { id: "k021", badge: "3rd Priority", title: "Set up First Email Blast for Parents", desc: "A new mass email sent through FloDesk to leads and clients — the first blast out of the new platform.", tag: "Rec 13, 21",
         doneWhen: [
           "The send list of leads and clients is pulled together in FloDesk, with anyone who has opted out excluded.",
           "The email is drafted in FloDesk using the branded template, and reviewed and approved by Sarah before it goes out.",
           "A test send is checked for formatting, links and personalization before the real send.",
           "The blast is sent, and opens, clicks and replies are reviewed afterward."
         ]},
-      { badge: "4th Priority", title: "Run the next three new clients through it in parallel", desc: "New clients only, running alongside the current method. A go/no-go on migrating the caseload follows.", tag: "Rec 6",
+      { id: "k022", badge: "4th Priority", title: "Run the next three new clients through it in parallel", desc: "New clients only, running alongside the current method. A go/no-go on migrating the caseload follows.", tag: "Rec 6",
         doneWhen: [
           "Three new clients have been fully onboarded through the platform: agreement, intake, scheduling, notes, invoice.",
           "A short list exists of what did not work, and whether each is a configuration problem or a product limitation.",
           "A go / no-go decision on migrating the existing caseload has been made and written down."
         ]},
-      { badge: "5th Priority", title: "Migrate the existing caseload — Part 1", desc: "In two parts, not one weekend. Your new hire can take a share as a way to learn the base. The migration continues in the Nov 4–10 buffer.", tag: "Rec 6",
+      { id: "k023", badge: "5th Priority", title: "Migrate the existing caseload — Part 1", desc: "In two parts, not one weekend. Your new hire can take a share as a way to learn the base. The migration continues in the Nov 4–10 buffer.", tag: "Rec 6",
         doneWhen: [
           "The first group of active clients is fully live on the platform, with history, documents and curriculum coverage carried over.",
           "Nothing is being maintained in two places for those clients.",
           "A written issues list from Part 1 exists before the migration continues."
         ]},
-      { badge: "6th Priority", title: "Three-touch follow-up for leads who go quiet", desc: "Automated day 2 / 7 / 21 sequence — \"very leaky\" today, by Sarah's own description.", tag: "Rec 13",
+      { id: "k024", badge: "6th Priority", title: "Three-touch follow-up for leads who go quiet", desc: "Automated day 2 / 7 / 21 sequence — \"very leaky\" today, by Sarah's own description.", tag: "Rec 13",
         doneWhen: [
           "An automated sequence runs at roughly day 2, day 7 and day 21 after a consult.",
           "A seasonal re-approach exists for leads that went quiet more than a term ago.",
@@ -220,7 +220,7 @@ const SPRINTS = [
     cost: 3000, meetings: "TBD",
     goal: "This sprint sets up the things that bring on new clients: email templates and a workshop email blast, and the Monday build behind them.",
     priorities: [
-      { badge: "1st Priority", title: "Build and configure Monday.com — Part 2", desc: "Picks up from Part 1 in Sprint 04: refine the Monday build based on what the pilot clients and first migration turned up, finish the integrations and automations, and hand it over so Sarah and the team can run it day to day.", tag: "Rec 6, 16",
+      { id: "k025", badge: "1st Priority", title: "Build and configure Monday.com — Part 2", desc: "Picks up from Part 1 in Sprint 04: refine the Monday build based on what the pilot clients and first migration turned up, finish the integrations and automations, and hand it over so Sarah and the team can run it day to day.", tag: "Rec 6, 16",
         doneWhen: [
           "Boards, columns and views are adjusted based on the issues found with the Sprint 04 pilot clients and Migration Part 1.",
           "The Calendly, PandaDoc and FloDesk connections (native or via Zapier) are finished and tested on real records, so bookings, signed agreements and email activity show up on the client record without re-entry.",
@@ -228,25 +228,25 @@ const SPRINTS = [
           "Sarah and the team are walked through the build and can add a client, update a record and find a document without help.",
           "How the boards are set up and how to use them is written down and linked from the SOP Manual."
         ]},
-      { badge: "2nd Priority", title: "Save PandaDocs to Google Drive", desc: "Save OptiMind's PandaDoc documents to Google Drive, so there's a copy of each one outside PandaDoc.", tag: "New",
+      { id: "k026", badge: "2nd Priority", title: "Save PandaDocs to Google Drive", desc: "Save OptiMind's PandaDoc documents to Google Drive, so there's a copy of each one outside PandaDoc.", tag: "New",
         doneWhen: [
           "Every document in PandaDoc that needs to be kept is listed.",
           "Each one is downloaded from PandaDoc and saved in the right Google Drive folder.",
           "The saved copies are checked against the list, and each one opens from Drive."
         ]},
-      { badge: "3rd Priority", title: "New email blast for Workshop", desc: "Create and send a new FloDesk email blast promoting the workshop.", tag: "New",
+      { id: "k027", badge: "3rd Priority", title: "New email blast for Workshop", desc: "Create and send a new FloDesk email blast promoting the workshop.", tag: "New",
         doneWhen: [
           "The workshop details, audience and send date are confirmed with Sarah.",
           "The email is drafted in FloDesk, reviewed and approved by Sarah, and test-sent.",
           "The email is sent to the agreed audience, with opt-outs excluded."
         ]},
-      { badge: "4th Priority", title: "Determine Email Templates", desc: "Decide on branding and general email template options for email blasts.", tag: "New",
+      { id: "k028", badge: "4th Priority", title: "Determine Email Templates", desc: "Decide on branding and general email template options for email blasts.", tag: "New",
         doneWhen: [
           "Branding for email blasts is decided with Sarah.",
           "General email template options are put together and reviewed with Sarah.",
           "The template or templates to use for email blasts are chosen."
         ]},
-      { badge: "5th Priority", title: "Update Main Dashboard in Monday", desc: "Update the Main Dashboard so that Sarah can access important client information without searching in multiple places for it.", tag: "New",
+      { id: "k029", badge: "5th Priority", title: "Update Main Dashboard in Monday", desc: "Update the Main Dashboard so that Sarah can access important client information without searching in multiple places for it.", tag: "New",
         doneWhen: [
           "The client information Sarah needs to see on the Main Dashboard is listed and agreed with her.",
           "The Main Dashboard is updated in Monday to show it.",
@@ -260,14 +260,14 @@ const SPRINTS = [
     cost: 2500, meetings: "TBD",
     goal: "Session notes stop being a manual job: an AI notetaker is selected, set up and tested on live sessions, writing straight into the Monday client record. Alongside it, any client data left over from Sprints 04 and 05 finishes migrating, so nothing is still being kept in two places.",
     priorities: [
-      { badge: "1st Priority", title: "Set up and test AI notetaking software", desc: "Configure the selected notetaker against the Monday client record and run it on real sessions during the pilot, alongside the three new clients going through the platform.", tag: "Rec 3",
+      { id: "k030", badge: "1st Priority", title: "Set up and test AI notetaking software", desc: "Configure the selected notetaker against the Monday client record and run it on real sessions during the pilot, alongside the three new clients going through the platform.", tag: "Rec 3",
         doneWhen: [
           "The notetaker selected in Sprint 04 is configured and running on live sessions with the pilot clients.",
           "Its output lands in the Monday client record with no copy-paste step.",
           "The output is checked against your existing note structure, not a generic meeting summary, and adjusted if it doesn't match.",
           "Any accuracy or formatting issues found during the pilot are logged and fixed before it runs on the full caseload."
         ]},
-      { badge: "2nd Priority", title: "Automate the session-notes chain", desc: "One AI notetaker writes straight into the Monday client record — recovers 2.3–5.3 hrs every week. Held until the platform exists, so the output has somewhere real to land.", tag: "Rec 3",
+      { id: "k031", badge: "2nd Priority", title: "Automate the session-notes chain", desc: "One AI notetaker writes straight into the Monday client record — recovers 2.3–5.3 hrs every week. Held until the platform exists, so the output has somewhere real to land.", tag: "Rec 3",
         doneWhen: [
           "One notetaker is selected and running on live sessions.",
           "Its output lands in the Monday client record with no copy-paste step — including whether Monday covers this natively before a separate tool is bought.",
@@ -275,21 +275,21 @@ const SPRINTS = [
           "The output arrives in your existing note structure, not a generic meeting summary.",
           "You have established what the current email-summary tool is, and under what data terms."
         ]},
-      { badge: "3rd Priority", title: "Update the Contracts and the Welcome Email functionality", desc: "Bring the service agreement contracts and the welcome email up to date, so a newly signed client gets the current contract and the right welcome email fires once it's signed.", tag: "Workflow §3–4",
+      { id: "k032", badge: "3rd Priority", title: "Update the Contracts and the Welcome Email functionality", desc: "Bring the service agreement contracts and the welcome email up to date, so a newly signed client gets the current contract and the right welcome email fires once it's signed.", tag: "Workflow §3–4",
         doneWhen: [
           { text: "The contracts are updated to their current versions, and the updates are confirmed with Sarah.", link: "OptiMind-Onboarding-Automation-Workflow.html#service-agreement" },
           { text: "The welcome email's content is updated, and it reconfirms the client's recurring session times and scheduled intake.", link: "OptiMind-Onboarding-Automation-Workflow.html#email-2" },
           { text: "The welcome email fires automatically once the contract is signed.", link: "OptiMind-Onboarding-Automation-Workflow.html#email-2" },
           "The flow is tested end to end, from a contract being sent and signed to the welcome email arriving, before it's used with a real client."
         ]},
-      { badge: "4th Priority", title: "Test User Permissions in Monday", desc: "Test user permissions in Monday, so each person can reach what their role needs and nothing beyond it.", tag: "New",
+      { id: "k033", badge: "4th Priority", title: "Test User Permissions in Monday", desc: "Test user permissions in Monday, so each person can reach what their role needs and nothing beyond it.", tag: "New",
         doneWhen: [
           "Each user's permissions are tested from that person's own Monday login, not from an admin account.",
           "Each user can open and edit what their role needs, and can't see or change what's restricted.",
           "Any gaps found are fixed and re-tested.",
           "The final permissions for each user are written down for Sarah."
         ]},
-      { badge: "5th Priority", title: "Set up a Holidays Email Blast", desc: "A holiday mass email sent through FloDesk to leads and clients.", tag: "New",
+      { id: "k034", badge: "5th Priority", title: "Set up a Holidays Email Blast", desc: "A holiday mass email sent through FloDesk to leads and clients.", tag: "New",
         doneWhen: [
           "The message, send date and any holiday closures or schedule changes to mention are confirmed with Sarah.",
           "The send list of leads and clients is pulled together in FloDesk, with anyone who has opted out excluded.",
@@ -298,14 +298,94 @@ const SPRINTS = [
           "The blast is sent before the holidays, and opens, clicks and replies are reviewed afterward."
         ]}
     ]
-  },
+  }
+];
+
+const BUFFERS = [
   {
-    id: "07", dates: "Dec 16 – Dec 29, 2026", start: "2026-12-16", end: "2026-12-29",
-    theme: "One record, everything in it", bigRock: "Caseload migrated; three tools retired",
-    cost: 3000, meetings: "TBD",
-    goal: "The migration finishes, the old tools get switched off, and the dashboard gets built on top.",
+    id: "B1", position: "Between Sprint 05 and Sprint 06",
+    dates: "Nov 4 – Dec 1, 2026", start: "2026-11-04", end: "2026-12-01",
+    bigRock: "Catch up on unfinished work from Sprints 01–05",
+    cost: 1200, meetings: "TBD",
+    note: "No new work starts here — this sprint holds what was carried over from Sprint 05.",
     priorities: [
-      { badge: "1st Priority", title: "Create a system around Parent Sessions", desc: "A system that tracks meetings with each client's parents, so every family is actually having their parent sessions on schedule and none get pushed off for too long. Reminders and reschedule follow-ups currently depend on someone remembering to email the parent; once parent sessions are a contract term, automatic reminders ahead of each session and a rebooking prompt whenever one is missed are how they're kept.", tag: "Rec 15; Parent Terms of Service §2",
+      { id: "k070", badge: "1st Priority", title: "Continue to Migrate the existing caseload into Monday", desc: "Picks up from Part 1 in Sprint 04, with its issues list applied first. Your new hire can take a share as a way to learn the base.", tag: "Rec 6",
+        doneWhen: [
+          "The issues list from Part 1 is applied before any more clients move.",
+          "The next group of active clients is fully live on the platform, with history, documents and curriculum coverage carried over.",
+          "Nothing is being maintained in two places for those clients."
+        ]},
+      { id: "k071", badge: "2nd Priority", title: "Verify OptiMind's domain with FloDesk", desc: "Authenticate OptiMind's sending domain in FloDesk so emails go out from OptiMind's own address and land in inboxes, not spam folders. This includes setting up Ruby's login to Sarah's WordPress website.", tag: "Rec 13, 21",
+        doneWhen: [
+          "OptiMind's domain is added in FloDesk and the DNS records FloDesk provides are added with the domain host.",
+          "FloDesk shows the domain as verified.",
+          "A test email sent from the OptiMind address arrives in the inbox, not spam, with no \"via FloDesk\" sender label.",
+          "Ruby's login to Sarah's WordPress website is set up and tested."
+        ]},
+      { id: "k072", badge: "3rd Priority", title: "Set up blog email blasts with the SEO company", desc: "Work with the SEO company so each new blog post goes out to leads and clients as a FloDesk email blast.", tag: "Rec 13, 21",
+        doneWhen: [
+          "Who does what is agreed with the SEO company: who writes the post, who drafts the email, and who sends it.",
+          "A blog email template is set up in FloDesk using the branded template, with a clear link back to the post on the website.",
+          "A send cadence is agreed, matched to how often the SEO company publishes posts.",
+          "The first blog email is reviewed and approved by Sarah, test-sent, and then sent to leads and clients, with opt-outs excluded.",
+          "Opens and clicks through to the blog are reviewed after the first send."
+        ]},
+      { id: "k073", badge: "4th Priority", title: "Transfer subscriptions to admin@optimind-es.com", desc: "Move the Monday, Zapier, FloDesk and SignNow subscriptions so admin@optimind-es.com is the main login on each, keeping every account under OptiMind's control rather than tied to one person's email.", tag: "New",
+        doneWhen: [
+          "Monday.com: admin@optimind-es.com is the main login and account owner.",
+          "Zapier: admin@optimind-es.com is the main login and account owner.",
+          "FloDesk: admin@optimind-es.com is the main login and account owner.",
+          "SignNow: admin@optimind-es.com is the main login and account owner.",
+          "Each account is signed into with the new login to confirm it works, and billing, existing workflows and integrations are still running after the change."
+        ]},
+      { id: "k074", badge: "5th Priority", title: "Brainstorm how to integrate session notes into Monday", desc: "Talk through how session notes should get into the Monday client record, so the notetaker setup and session-notes automation in Sprint 06 start from an agreed approach.", tag: "Rec 3",
+        doneWhen: [
+          "How session notes are written and stored today is walked through with Sarah.",
+          "Options for getting notes into the Monday client record are listed, such as an AI notetaker writing in directly, a Zapier step, or a Monday doc template, along with what each needs.",
+          "A preferred approach is picked, with any open questions written down to carry into Sprint 06."
+        ]},
+      { id: "k075", badge: "6th Priority", title: "Update Flodesk and Parent Capture Information Automations to Monday", desc: "Integrate Sarah's intake into Monday, and port Parent and Provider input directly into their correct boards.", tag: "New",
+        doneWhen: [
+          "Sarah's intake is integrated into Monday.",
+          "Parent input goes directly into its correct Monday board.",
+          "Provider input goes directly into its correct Monday board.",
+          "The FloDesk and parent capture automations are updated and tested, and each submission lands in the right board without re-entry."
+        ]},
+      { id: "k076", badge: "7th Priority", title: "Cancel PandaDocs", desc: "Cancel the PandaDoc subscription, split out of “Finish the migration and retire the replaced tools.”", tag: "Rec 6",
+        doneWhen: [
+          "Every PandaDoc document that needs keeping is saved in Google Drive first (the Sprint 05 “Save PandaDocs to Google Drive” item).",
+          "Contracts are sent and signed through SignNow, and anything that relied on PandaDoc, such as a Zapier trigger, is switched to SignNow.",
+          "The PandaDoc subscription is cancelled, and the cancellation confirmation is saved.",
+          "The annual savings figure is recalculated with PandaDoc's cost included and written down."
+        ]},
+      { id: "k077", badge: "8th Priority", title: "Move SOPs into Monday — Part 1: link existing SOPs", desc: "Link the existing SOPs in Monday, so Sarah can open each one from there. Parts 2, 4 and 5 are in the Backlog.", tag: "Rec 9",
+        doneWhen: [
+          "Every SOP and reference document that exists today is listed, so nothing is missed.",
+          "Each one is linked in Monday.",
+          "Each link opens the current version from Monday in one click.",
+          "Sarah has found and opened each one from Monday herself, without help."
+        ]},
+      { id: "k078", badge: "9th Priority", title: "Permissions set-up for Employee in Monday", desc: "Set up the employee's access in Monday so they can see and edit what their role needs, and nothing beyond it.", tag: "New",
+        doneWhen: [
+          "What the employee needs to view, edit and not see in Monday is listed and agreed with Sarah.",
+          "The employee's Monday account is set up with those permissions applied.",
+          "Access is tested from the employee's login: they can open and edit what they need, and can't see what's restricted."
+        ]},
+      { id: "k079", badge: "10th Priority", title: "Add Curriculum schedule to Monday", desc: "Add the curriculum schedule to Monday so it can be found and used alongside the client records.", tag: "New",
+        doneWhen: [
+          "The current curriculum schedule is confirmed with Sarah.",
+          "The schedule is added to Monday.",
+          "The schedule in Monday is checked against the original, and Sarah and the team can find and open it."
+        ]}
+    ]
+  }
+];
+
+/* Cards not yet in a sprint. They move into new sprints as each one is planned. */
+const BACKLOG = {
+  note: "Cards waiting to be scheduled. Each one moves into a sprint when that sprint is planned.",
+  priorities: [
+      { id: "k035", badge: "Backlog", title: "Create a system around Parent Sessions", desc: "A system that tracks meetings with each client's parents, so every family is actually having their parent sessions on schedule and none get pushed off for too long. Reminders and reschedule follow-ups currently depend on someone remembering to email the parent; once parent sessions are a contract term, automatic reminders ahead of each session and a rebooking prompt whenever one is missed are how they're kept.", tag: "Rec 15; Parent Terms of Service §2",
         doneWhen: [
           "How often each family should have a parent session is agreed with Sarah, along with how overdue is too long.",
           "Each client record in Monday shows the last parent session date and when the next one is due.",
@@ -317,7 +397,7 @@ const SPRINTS = [
           "A view in Monday shows every family's parent-session status at a glance, with overdue ones at the top.",
           "The process is written down and linked from the SOP Manual."
         ]},
-      { badge: "2nd Priority", title: "Annual scheduling cycle & waitlist policy", desc: "Availability round, bridge block, four waitlist states, deposit and refund rule — one repeatable process.", tag: "Rec 1, 2",
+      { id: "k036", badge: "Backlog", title: "Annual scheduling cycle & waitlist policy", desc: "Availability round, bridge block, four waitlist states, deposit and refund rule — one repeatable process.", tag: "Rec 1, 2",
         doneWhen: [
           "The annual cycle is written down and dated in the calendar: availability form out in early July with a locked deadline, placement round completed before term starts, and a standing bridge block of three or four recurring slots held outside the contested after-school window.",
           "Ranked preferences replace single-slot requests on the availability form.",
@@ -330,51 +410,51 @@ const SPRINTS = [
           "The bridge offer is defined as its own bounded engagement.",
           "The whole cycle is documented as a repeatable process."
         ]},
-      { badge: "3rd Priority", title: "College curriculum tracker", desc: "Build the college-counseling timeline and decision points into the CRM alongside the advocacy deadlines, keyed to each school's application deadline.", tag: "Rec 7, 16; Part 1 §01",
+      { id: "k037", badge: "Backlog", title: "College curriculum tracker", desc: "Build the college-counseling timeline and decision points into the CRM alongside the advocacy deadlines, keyed to each school's application deadline.", tag: "Rec 7, 16; Part 1 §01",
         doneWhen: [
           "Each college-counseling student's decision points and deadlines are entered against the client record in the CRM.",
           "Deadlines are keyed to the specific school's application date, with lead time, not a generic due date.",
           "These deadlines appear on the operations dashboard alongside advocacy deadlines when inside thirty days."
         ]},
-      { badge: "4th Priority", title: "Goals tracking", desc: "A shared record of progress against each client's set goals — equally important as the curriculum tracker, but a separate workflow: what was taught vs. what it was meant to achieve.", tag: "Rec 14; Part 1 §01",
+      { id: "k038", badge: "Backlog", title: "Goals tracking", desc: "A shared record of progress against each client's set goals — equally important as the curriculum tracker, but a separate workflow: what was taught vs. what it was meant to achieve.", tag: "Rec 14; Part 1 §01",
         doneWhen: [
           "Each client's goals from intake are entered against the client record.",
           "Progress is logged against each goal in a consistent place, not reconstructed from session notes.",
-          "The record is in a form Sprint 08's feedback loop can pull a progress snapshot from."
+          "The record is in a form the feedback loop can pull a progress snapshot from."
         ]},
-      { badge: "5th Priority", title: "Appointment reminders, case by case", desc: "Investigate how to automate appointment reminders on a case-by-case basis — via Calendly, Zoom, or a separate automation if neither supports it natively.", tag: "Part 1 §02",
+      { id: "k039", badge: "Backlog", title: "Appointment reminders, case by case", desc: "Investigate how to automate appointment reminders on a case-by-case basis — via Calendly, Zoom, or a separate automation if neither supports it natively.", tag: "Part 1 §02",
         doneWhen: [
           "Confirmed whether Calendly or Zoom natively supports per-appointment reminders.",
           "If neither does, a separate automation is scoped to send reminders case by case.",
           "Instructions are documented in SOP Manual."
         ]},
-      { badge: "6th Priority", title: "Curriculum coverage tracker", desc: "Track what's been taught per client — sequence, modules covered, and a \"next up\" field, in one place.", tag: "Rec 7",
+      { id: "k040", badge: "Backlog", title: "Curriculum coverage tracker", desc: "Track what's been taught per client — sequence, modules covered, and a \"next up\" field, in one place.", tag: "Rec 7",
         doneWhen: [
           "The curriculum map exists: core sequence numbered, standalone modules listed and tagged, parent curriculum as its own parallel list.",
           "Every active client has a coverage record showing module, date delivered, who delivered it, and whether it was revisited.",
           "Each client record carries an intended \"next up\" module.",
           "It lives in one place and the whole picture is visible on one screen."
         ]},
-      { badge: "7th Priority", title: "Define the operations dashboard — Part 1", desc: "Scope the questions it must answer on one screen before building any widgets. Part 2 follows.", tag: "Rec 6, 8, 20",
+      { id: "k041", badge: "Backlog", title: "Define the operations dashboard — Part 1", desc: "Scope the questions it must answer on one screen before building any widgets. Part 2 follows.", tag: "Rec 6, 8, 20",
         doneWhen: [
           "A written list of the questions it must answer on one screen.",
           "Each question is mapped to where the data will come from, and which are not yet capturable."
         ]},
-      { badge: "8th Priority", title: "Move SOPs into Monday — Part 2: policies and agreements", desc: "Picks up from Part 1 in Buffer 1: move the client-facing policies, terms and agreements into the Monday SOP library.", tag: "Rec 9",
+      { id: "k042", badge: "Backlog", title: "Move SOPs into Monday — Part 2: policies and agreements", desc: "Picks up from Part 1 in Buffer 1: move the client-facing policies, terms and agreements into the Monday SOP library.", tag: "Rec 9",
         doneWhen: [
           "Moved this sprint: No-Show & Cancellation Policy, Parent Terms of Service, New Client Service Agreement, Rate Sheet, Screening Protocol, Add-On Services Identification & Referral Process, and the Attorney Review Checklist.",
           "Each document is either linked from Monday or recreated as a Monday doc, and which one is noted against it — a link where the original stays the source of truth, a new Monday doc where Sarah will edit it there.",
           "Each one is filed in the right group of the Monday SOP library, named consistently, and opens from Monday in one click.",
           "Sarah has found and opened each one from Monday herself, without help."
         ]},
-      { badge: "9th Priority", title: "Set up Podcast Promotion Email Blast", desc: "A new mass email sent through FloDesk to leads and clients, promoting Sarah's podcast.", tag: "Rec 13, 21",
+      { id: "k043", badge: "Backlog", title: "Set up Podcast Promotion Email Blast", desc: "A new mass email sent through FloDesk to leads and clients, promoting Sarah's podcast.", tag: "Rec 13, 21",
         doneWhen: [
           "The send list of leads and clients is pulled together in FloDesk, with anyone who has opted out excluded.",
           "The email is drafted in FloDesk using the branded template, with a clear link to listen to the podcast, and reviewed and approved by Sarah before it goes out.",
           "A test send is checked for formatting, links and personalization before the real send.",
           "The blast is sent, and opens, clicks on the podcast link, and replies are reviewed afterward."
         ]},
-      { badge: "10th Priority", title: "Birthday tracking — clients & employees (manual, phase 1)", desc: "Capture a client's birthday at intake and text them on the day, so they know you're thinking of them. Run this by hand first; automate later once the pattern is proven.", tag: "New",
+      { id: "k044", badge: "Backlog", title: "Birthday tracking — clients & employees (manual, phase 1)", desc: "Capture a client's birthday at intake and text them on the day, so they know you're thinking of them. Run this by hand first; automate later once the pattern is proven.", tag: "New",
         doneWhen: [
           "Birthday is a captured field in the intake session and saved to the client's record.",
           "The birthday is manually added to the owning specialist's working calendar, with a reminder on the day.",
@@ -384,21 +464,21 @@ const SPRINTS = [
           "The same process runs for employees, plus a reminder set 10 days ahead of their birthday to find and send a gift.",
           "A note records what volume or pattern would justify moving this from manual to an automation."
         ]},
-      { badge: "11th Priority", title: "Claude onboarding — retire Gamma", desc: "Moved up from the Sprint 09 AI-training slot: get Sarah working directly in Claude now, specifically so Gamma can be fully retired.", tag: "Part 1 §06",
+      { id: "k045", badge: "Backlog", title: "Claude onboarding — retire Gamma", desc: "Moved up from the AI-training slot: get Sarah working directly in Claude now, specifically so Gamma can be fully retired.", tag: "Part 1 §06",
         doneWhen: [
           "A short Claude onboarding session is held with Sarah, covering how to organize and update business content directly, without exporting from Gamma.",
           "The service-summary/rate-sheet content currently built in Gamma is recreated with Claude's help, in a form Sarah can edit and update herself.",
           "Gamma is cancelled once the recreated content is confirmed working.",
           "Any other content still produced in Gamma is inventoried, so nothing is silently orphaned when the subscription is cancelled."
         ]},
-      { badge: "12th Priority", title: "Migrate remaining JotForms", desc: "Move the JotForms still in use into Monday, then cancel JotForms. Split out of “Finish the migration and retire the replaced tools.”", tag: "Rec 6",
+      { id: "k046", badge: "Backlog", title: "Migrate remaining JotForms", desc: "Move the JotForms still in use into Monday, then cancel JotForms. Split out of “Finish the migration and retire the replaced tools.”", tag: "Rec 6",
         doneWhen: [
           "Every JotForm still in use is listed, with where it's linked from (website, emails, documents).",
           "Each one is rebuilt in Monday or replaced, and a test submission lands in the right Monday board.",
           "Every link that pointed to a JotForm now points to its Monday replacement.",
           "JotForms is cancelled once nothing points to it, and past submissions that need keeping are exported first."
         ]},
-      { badge: "13th Priority", title: "Teach Sarah how to use FloDesk", desc: "Teach Sarah how to use FloDesk, so she can run email blasts and workflows herself.", tag: "New",
+      { id: "k047", badge: "Backlog", title: "Teach Sarah how to use FloDesk", desc: "Teach Sarah how to use FloDesk, so she can run email blasts and workflows herself.", tag: "New",
         doneWhen: [
           "A hands-on FloDesk session is held with Sarah, using OptiMind's own account, templates and lists.",
           "Sarah builds, tests and schedules an email from the branded template herself, without help.",
@@ -406,75 +486,59 @@ const SPRINTS = [
           "Sarah knows how the existing workflows run, and how to pause or edit one.",
           "A short how-to guide for these steps is saved where Sarah can find it."
         ]},
-      { badge: "14th Priority", title: "Connect contacts from Monday into Quo", desc: "Can we connect contacts from Monday into Quo, OptiMind's business phone number service?", tag: "New",
+      { id: "k048", badge: "Backlog", title: "Connect contacts from Monday into Quo", desc: "Can we connect contacts from Monday into Quo, OptiMind's business phone number service?", tag: "New",
         doneWhen: [
           "It's confirmed whether Quo can connect to Monday directly or through Zapier, and which contact details it can take in.",
           "Which contacts should go to Quo (clients, parents, providers) is agreed with Sarah.",
           "If it can connect, the connection is set up and tested: a new contact in Monday shows up in Quo with the right name and number.",
           "If it can't, the findings and a fallback, such as a regular contact import, are written down for Sarah."
         ]},
-      { badge: "15th Priority", title: "Add an automated text message in Quo", desc: "Add an automated text message for Sarah's Quo service.", tag: "New",
+      { id: "k049", badge: "Backlog", title: "Add an automated text message in Quo", desc: "Add an automated text message for Sarah's Quo service.", tag: "New",
         doneWhen: [
           "What the automated text is for, when it sends, and its exact wording are agreed with Sarah.",
           "The text is set up in Quo, or through Zapier if Quo can't send it on its own.",
           "It's tested from a separate phone, and the text arrives with the right wording at the right time.",
           "Sarah knows where to change the wording or turn it off."
-        ]}
-    ]
-  },
-  {
-    id: "08", dates: "Dec 30, 2026 – Jan 12, 2027", start: "2026-12-30", end: "2027-01-12",
-    theme: "The referral engine", bigRock: "Your best channel finally has a system",
-    cost: 2500, meetings: "TBD",
-    goal: "Your best channel finally gets a system, a cadence and a number attached to it.",
-    priorities: [
-      { badge: "1st Priority", title: "Build workflow one — the onboarding sequence", desc: "Agreement, intake, scheduling and forms all fire from a single trigger.", tag: "Rec 6, Part 1 §06",
+        ]},
+      { id: "k050", badge: "Backlog", title: "Build workflow one — the onboarding sequence", desc: "Agreement, intake, scheduling and forms all fire from a single trigger.", tag: "Rec 6, Part 1 §06",
         doneWhen: [
           "Agreement, intake scheduling, forms and client-record creation fire from one trigger.",
           "Agreement reminders are automatic.",
           "You have run one new client through it end to end without touching anything manually.",
           "It is documented in the workflow map with a named owner."
         ]},
-      { badge: "2nd Priority", title: "Create a Graduation email", desc: "A congratulatory email sent to clients who have completed the program — marking the milestone, recapping what they've achieved, and letting them know how to stay in touch or come back if they need support later.", tag: "Rec 10",
+      { id: "k051", badge: "Backlog", title: "Create a Graduation email", desc: "A congratulatory email sent to clients who have completed the program — marking the milestone, recapping what they've achieved, and letting them know how to stay in touch or come back if they need support later.", tag: "Rec 10",
         doneWhen: [
           "The email is drafted using the branded template, and reviewed and approved by Sarah.",
           "It covers congratulations on completing the program, a short recap of what the client has achieved, and how to reach OptiMind if they need support again.",
-          { text: "The email is set up to send when a client is marked as graduated, so nobody has to remember to send it.", note: "Provisional — graduation criteria are defined in Sprint 10, so revisit the trigger then." },
+          { text: "The email is set up to send when a client is marked as graduated, so nobody has to remember to send it.", note: "Provisional — graduation criteria are defined in the “Define graduation” card, so revisit the trigger then." },
           "A test send is checked for formatting, links and personalization before it goes to a real client."
         ]},
-      { badge: "3rd Priority", title: "Capture outreach efforts for each resource", desc: "Every outreach effort to a referral resource — provider, school or practice — gets logged against that resource's record in the referral register built in Sprint 03, so who was contacted, when and how never depends on memory.", tag: "Rec 11",
+      { id: "k052", badge: "Backlog", title: "Capture outreach efforts for each resource", desc: "Every outreach effort to a referral resource — provider, school or practice — gets logged against that resource's record in the referral register built in Sprint 03, so who was contacted, when and how never depends on memory.", tag: "Rec 11",
         doneWhen: [
           "Each outreach effort — email, call, meeting, treat delivery or event — is logged against the resource's record in the referral register.",
           "Each entry records the date, the type of outreach, who on the team made it, and any response or next step.",
           "Every resource record shows its last contact and next planned contact, updated from the outreach log rather than by hand.",
           "The logging process — who logs it, and when — is written down so the record stays current as outreach scales."
         ]},
-      { badge: "4th Priority", title: "Define the operations dashboard — Part 2", desc: "Picks up from Part 1: decide where the dashboard gets built, against the question list and data sources already mapped.", tag: "Rec 6, 8, 20",
+      { id: "k053", badge: "Backlog", title: "Define the operations dashboard — Part 2", desc: "Picks up from Part 1: decide where the dashboard gets built, against the question list and data sources already mapped.", tag: "Rec 6, 8, 20",
         doneWhen: [
           "A decision on whether it is built inside the platform, in a spreadsheet, or in a reporting tool."
         ]},
-      { badge: "5th Priority", title: "Advocacy case tracking inside the CRM", desc: "Every statutory deadline entered against the client record — not a thirteenth, standalone system.", tag: "Rec 16",
+      { id: "k054", badge: "Backlog", title: "Advocacy case tracking inside the CRM", desc: "Every statutory deadline entered against the client record — not a thirteenth, standalone system.", tag: "Rec 16",
         doneWhen: [
           "Every statutory and school deadline for every active case is entered in the CRM against the client record, as the prep date rather than the due date.",
           "Each deadline carries an owner and a reminder, and appears on the operations dashboard when it falls inside thirty days.",
           "A consistent subject-line prefix and label convention exists per case.",
           "Time is being logged against each case from the first one."
-        ]}
-    ]
-  },
-  {
-    id: "09", dates: "Jan 27 – Feb 9, 2027", start: "2027-01-27", end: "2027-02-09",
-    theme: "Close the loops", bigRock: "Feedback and follow-up run themselves",
-    cost: 2000, meetings: "TBD",
-    goal: "The things that currently depend on you remembering stop depending on you remembering.",
-    priorities: [
-      { badge: "1st Priority", title: "ChatGPT training", desc: "One-hour session for Sarah and her husband on Projects and Markdown files, so the two businesses' chats stop getting jumbled together.", tag: "Part 1 §06",
+        ]},
+      { id: "k055", badge: "Backlog", title: "ChatGPT training", desc: "One-hour session for Sarah and her husband on Projects and Markdown files, so the two businesses' chats stop getting jumbled together.", tag: "Part 1 §06",
         doneWhen: [
           "A one-hour training session is held with both Sarah and her husband.",
           "Separate Projects exist for each business, with chats filed into the correct one going forward.",
           "Both of them can explain how Markdown files and Projects keep the two businesses' information apart."
         ]},
-      { badge: "2nd Priority", title: "Move SOPs into Monday — Part 4: client resources and forms", desc: "Picks up from Part 2 in Sprint 07: move the client resource documents, intake forms and brand standards into the Monday SOP library.", tag: "Rec 9",
+      { id: "k056", badge: "Backlog", title: "Move SOPs into Monday — Part 4: client resources and forms", desc: "Picks up from Part 2: move the client resource documents, intake forms and brand standards into the Monday SOP library.", tag: "Rec 9",
         doneWhen: [
           "Moved this sprint: the new-client and established-client resource documents from the Client Resources page, the New Client Intake Form, and the document-collection checklist.",
           "Also moved: Organization & Labeling Standards, the OptiMind Style Guide, and the logos and email signature files.",
@@ -483,7 +547,7 @@ const SPRINTS = [
           "Each one is filed in the right group of the Monday SOP library, named consistently, and opens from Monday in one click.",
           "Sarah has found and opened each one from Monday herself, without help."
         ]},
-      { badge: "3rd Priority", title: "Set up 6-month lead nurture email workflow", desc: "A FloDesk workflow that sends leads a new email every two weeks for six months, then starts back at the first email and runs the full sequence again for another six months.", tag: "Rec 13, 21",
+      { id: "k057", badge: "Backlog", title: "Set up 6-month lead nurture email workflow", desc: "A FloDesk workflow that sends leads a new email every two weeks for six months, then starts back at the first email and runs the full sequence again for another six months.", tag: "Rec 13, 21",
         doneWhen: [
           "The sequence is planned and written: about 13 emails, one every two weeks across six months, with each email's topic set before any are built.",
           "Every email is drafted in FloDesk using the branded template, and reviewed and approved by Sarah.",
@@ -492,41 +556,33 @@ const SPRINTS = [
           "The workflow is tested end to end, including the loop back to the first email, before real leads are added.",
           "Leads are being added to the workflow automatically, and opens, clicks and bookings are reviewed after the first few sends."
         ]},
-      { badge: "4th Priority", title: "Build the cold-lead pre-qualification funnel", desc: "Lower priority. An explainer + landing page so cold leads self-qualify before thirty minutes with you.", tag: "Rec 21, Part 1 §03",
+      { id: "k058", badge: "Backlog", title: "Build the cold-lead pre-qualification funnel", desc: "Lower priority. An explainer + landing page so cold leads self-qualify before thirty minutes with you.", tag: "Rec 21, Part 1 §03",
         doneWhen: [
           "A short explainer exists covering what the work is, who it's for, and what it costs.",
           "A landing page hosts the explainer with a Calendly link to the consult beneath it.",
           "Cold-lead inquiries route to the landing page automatically before a consult is booked."
-        ]}
-    ]
-  },
-  {
-    id: "10", dates: "Feb 10 – Feb 23, 2027", start: "2027-02-10", end: "2027-02-23",
-    theme: "Definition and evidence", bigRock: "Graduation defined; outcome baseline started",
-    cost: 2000, meetings: "TBD",
-    goal: "What \"finished\" means gets defined, and the clock starts on outcome data.",
-    priorities: [
-      { badge: "1st Priority", title: "Define graduation and the maintenance tier", desc: "Written progress criteria, a standard weaning schedule, and a lower-cadence tier for clients who want to stay.", tag: "Rec 10",
+        ]},
+      { id: "k059", badge: "Backlog", title: "Define graduation and the maintenance tier", desc: "Written progress criteria, a standard weaning schedule, and a lower-cadence tier for clients who want to stay.", tag: "Rec 10",
         doneWhen: [
           "Written progress criteria define when a client is ready to step down.",
           "A standard weaning schedule exists — goals met, four weeks at once weekly, discharge with a written summary.",
           "A maintenance tier exists at a lower cadence.",
           "Discharge has a positive ritual."
         ]},
-      { badge: "2nd Priority", title: "Start the outcome data baseline", desc: "Can't be collected retroactively — choose two or three measures and start now, publish years from now.", tag: "Rec 19",
+      { id: "k060", badge: "Backlog", title: "Start the outcome data baseline", desc: "Can't be collected retroactively — choose two or three measures and start now, publish years from now.", tag: "Rec 19",
         doneWhen: [
           "Two or three measures are chosen and will not change.",
           "Baseline collection is running for every new client, and for existing clients where possible.",
           "A consent clause covering aggregate, de-identified use is in the service agreement.",
           "A review point is set for twelve months out, not sooner."
         ]},
-      { badge: "3rd Priority", title: "Write down the numbers the plan is missing", desc: "Trailing twelve-month revenue and net margin, from the CPA — without them, the $400K model is guesswork.", tag: "Part 1 §07",
+      { id: "k061", badge: "Backlog", title: "Write down the numbers the plan is missing", desc: "Trailing twelve-month revenue and net margin, from the CPA — without them, the $400K model is guesswork.", tag: "Part 1 §07",
         doneWhen: [
           "Actual revenue and net margin for the trailing twelve months are written down.",
           "It is settled whether \"net $400,000\" means profit after payroll or revenue through the business.",
           "The cadence question has been put to Sarah, even if not yet answered."
         ]},
-      { badge: "4th Priority", title: "Move SOPs into Monday — Part 5: remaining documents and final check", desc: "Picks up from Part 4 in Sprint 09: move anything still left, including SOPs written during the engagement, and confirm every item has a place in Monday before the engagement ends.", tag: "Rec 9",
+      { id: "k062", badge: "Backlog", title: "Move SOPs into Monday — Part 5: remaining documents and final check", desc: "Picks up from Part 4: move anything still left, including SOPs written during the engagement, and confirm every item has a place in Monday before the engagement ends.", tag: "Rec 9",
         doneWhen: [
           "Moved this sprint: anything written or captured since Part 1 — the how-to capture guides, the data-handling policy, and the automation workflow documentation.",
           "The full list from Part 1 is checked line by line: every item is in the Monday SOP library, and nothing exists only in Drive, the dashboard or a folder.",
@@ -535,152 +591,49 @@ const SPRINTS = [
           "Each one is filed in the right group of the Monday SOP library, named consistently, and opens from Monday in one click.",
           "Sarah has found and opened each one from Monday herself, without help."
         ]},
-      { badge: "5th Priority", title: "Basic analytics & channel tracking", desc: "GA + UTM tagging so a lead's source survives all the way to a booked consult.", tag: "Part 1 §03",
+      { id: "k063", badge: "Backlog", title: "Basic analytics & channel tracking", desc: "GA + UTM tagging so a lead's source survives all the way to a booked consult.", tag: "Part 1 §03",
         doneWhen: [
           "Basic website analytics (Google Analytics or equivalent) is installed and confirmed working.",
           "Every outbound marketing link carries a UTM tag identifying its source.",
           "A booked consult can be traced back to the channel and, where applicable, the specific referral source that produced it."
         ]},
-      { badge: "6th Priority", title: "Independent backup, tested", desc: "A sync service isn't a backup. Add one beyond Drive sync, and confirm it works by restoring a file.", tag: "Rec 5",
+      { id: "k064", badge: "Backlog", title: "Independent backup, tested", desc: "A sync service isn't a backup. Add one beyond Drive sync, and confirm it works by restoring a file.", tag: "Rec 5",
         doneWhen: [
           { text: "An independent backup of the client folder exists beyond Drive sync, and restoring one file has actually been tested.", note: "Escalated Aug 31 \u2014 the Data-Handling Policy now names Google Drive as the interim system of record, so this is the largest single risk in the data set until the dashboard lands. Cadence, restore verification and a target date are all still unset." }
-        ]}
-    ]
-  },
-  {
-    id: "11", dates: "Feb 24 – Mar 9, 2027", start: "2027-02-24", end: "2027-03-09",
-    theme: "Look at the numbers", bigRock: "First real read on what a client costs and is worth",
-    cost: 2000, meetings: "TBD",
-    goal: "Four months of data becomes the first real read on what works — and the input to the 2027 plan.",
-    priorities: [
-      { badge: "1st Priority", title: "Cost per client & lifetime value", desc: "The first real numbers on what a client costs to acquire, and what one is worth over time.", tag: "Rec 11, 12, 20",
+        ]},
+      { id: "k065", badge: "Backlog", title: "Cost per client & lifetime value", desc: "The first real numbers on what a client costs to acquire, and what one is worth over time.", tag: "Rec 11, 12, 20",
         doneWhen: [
           "Cost per acquired client is calculated by channel.",
           "Average client lifetime value is calculated.",
           "Revenue per referral source is ranked, and the treat and coffee spend is compared against it."
         ]},
-      { badge: "2nd Priority", title: "Review marketing spend against the evidence", desc: "A written decision on the SEO retainer for 2027 — keep, reduce, or redirect toward referral materials.", tag: "Rec 12",
+      { id: "k066", badge: "Backlog", title: "Review marketing spend against the evidence", desc: "A written decision on the SEO retainer for 2027 — keep, reduce, or redirect toward referral materials.", tag: "Rec 12",
         doneWhen: [
           "Your SEO vendor provides a one-page monthly report: traffic, consults booked, clients closed.",
           "A clean quarter of instrumented funnel data exists.",
           "A written decision on the retainer for 2027."
         ]},
-      { badge: "3rd Priority", title: "Price the advocacy line", desc: "Fully loaded effective hourly rate, compared directly against a coaching hour.", tag: "Rec 18",
+      { id: "k067", badge: "Backlog", title: "Price the advocacy line", desc: "Fully loaded effective hourly rate, compared directly against a coaching hour.", tag: "Rec 18",
         doneWhen: [
           "Fully loaded hours per case are known.",
           "An effective hourly rate is calculated and compared against a coaching hour.",
           "A written decision on the model — hourly against a retainer rather than a flat fee."
         ]},
-      { badge: "4th Priority", title: "Missed-opportunity & revenue views — go live", desc: "Phase two of the dashboard: cancellations, waitlist drag, cold leads, revenue vs. target — all in one screen.", tag: "Sprint 08 → 09",
+      { id: "k068", badge: "Backlog", title: "Missed-opportunity & revenue views — go live", desc: "Phase two of the dashboard: cancellations, waitlist drag, cold leads, revenue vs. target — all in one screen.", tag: "Ops dashboard",
         doneWhen: [
           "Missed-opportunity views are live: cancellations (split early vs. late), no-shows, reschedules, waitlist length and time-to-placement, cold leads with no follow-up.",
           "Revenue month-to-date against target is visible alongside the scheduling view.",
           "All data sources refresh automatically.",
           "It's checked at a set time each week going forward."
         ]},
-      { badge: "5th Priority", title: "Retro and re-plan", desc: "What shipped, what slipped, and Sprints 11 onward drafted for Q1 2027.", tag: "This document",
+      { id: "k069", badge: "Backlog", title: "Retro and re-plan", desc: "What shipped, what slipped, and the next sprints drafted from the Backlog.", tag: "This document",
         doneWhen: [
           "A written record of what shipped, what slipped, and what the slippage had in common.",
           "The backlog re-triaged against what is now known.",
-          "Sprints 11 onward drafted for Q1 2027."
+          "The next sprints are drafted from the Backlog."
         ]}
-    ]
-  },
-  {
-    id: "12", dates: "Mar 17 – May 19, 2027", start: "2027-03-17", end: "2027-05-19",
-    theme: "TBD", bigRock: "TBD",
-    cost: 2000, meetings: "TBD",
-    goal: "TBD",
-    priorities: []
-  }
-];
-
-const BUFFERS = [
-  {
-    id: "B1", position: "Between Sprint 05 and Sprint 06",
-    dates: "Nov 4 – Dec 1, 2026", start: "2026-11-04", end: "2026-12-01",
-    bigRock: "Catch up on unfinished work from Sprints 01–05",
-    cost: 1200, meetings: "TBD",
-    note: "No new work starts here — this sprint holds what was carried over from Sprint 05.",
-    priorities: [
-      { badge: "1st Priority", title: "Continue to Migrate the existing caseload into Monday", desc: "Picks up from Part 1 in Sprint 04, with its issues list applied first. Your new hire can take a share as a way to learn the base.", tag: "Rec 6",
-        doneWhen: [
-          "The issues list from Part 1 is applied before any more clients move.",
-          "The next group of active clients is fully live on the platform, with history, documents and curriculum coverage carried over.",
-          "Nothing is being maintained in two places for those clients."
-        ]},
-      { badge: "2nd Priority", title: "Verify OptiMind's domain with FloDesk", desc: "Authenticate OptiMind's sending domain in FloDesk so emails go out from OptiMind's own address and land in inboxes, not spam folders. This includes setting up Ruby's login to Sarah's WordPress website.", tag: "Rec 13, 21",
-        doneWhen: [
-          "OptiMind's domain is added in FloDesk and the DNS records FloDesk provides are added with the domain host.",
-          "FloDesk shows the domain as verified.",
-          "A test email sent from the OptiMind address arrives in the inbox, not spam, with no \"via FloDesk\" sender label.",
-          "Ruby's login to Sarah's WordPress website is set up and tested."
-        ]},
-      { badge: "3rd Priority", title: "Set up blog email blasts with the SEO company", desc: "Work with the SEO company so each new blog post goes out to leads and clients as a FloDesk email blast.", tag: "Rec 13, 21",
-        doneWhen: [
-          "Who does what is agreed with the SEO company: who writes the post, who drafts the email, and who sends it.",
-          "A blog email template is set up in FloDesk using the branded template, with a clear link back to the post on the website.",
-          "A send cadence is agreed, matched to how often the SEO company publishes posts.",
-          "The first blog email is reviewed and approved by Sarah, test-sent, and then sent to leads and clients, with opt-outs excluded.",
-          "Opens and clicks through to the blog are reviewed after the first send."
-        ]},
-      { badge: "4th Priority", title: "Transfer subscriptions to admin@optimind-es.com", desc: "Move the Monday, Zapier, FloDesk and SignNow subscriptions so admin@optimind-es.com is the main login on each, keeping every account under OptiMind's control rather than tied to one person's email.", tag: "New",
-        doneWhen: [
-          "Monday.com: admin@optimind-es.com is the main login and account owner.",
-          "Zapier: admin@optimind-es.com is the main login and account owner.",
-          "FloDesk: admin@optimind-es.com is the main login and account owner.",
-          "SignNow: admin@optimind-es.com is the main login and account owner.",
-          "Each account is signed into with the new login to confirm it works, and billing, existing workflows and integrations are still running after the change."
-        ]},
-      { badge: "5th Priority", title: "Brainstorm how to integrate session notes into Monday", desc: "Talk through how session notes should get into the Monday client record, so the notetaker setup and session-notes automation in Sprint 06 start from an agreed approach.", tag: "Rec 3",
-        doneWhen: [
-          "How session notes are written and stored today is walked through with Sarah.",
-          "Options for getting notes into the Monday client record are listed, such as an AI notetaker writing in directly, a Zapier step, or a Monday doc template, along with what each needs.",
-          "A preferred approach is picked, with any open questions written down to carry into Sprint 06."
-        ]},
-      { badge: "6th Priority", title: "Update Flodesk and Parent Capture Information Automations to Monday", desc: "Integrate Sarah's intake into Monday, and port Parent and Provider input directly into their correct boards.", tag: "New",
-        doneWhen: [
-          "Sarah's intake is integrated into Monday.",
-          "Parent input goes directly into its correct Monday board.",
-          "Provider input goes directly into its correct Monday board.",
-          "The FloDesk and parent capture automations are updated and tested, and each submission lands in the right board without re-entry."
-        ]},
-      { badge: "7th Priority", title: "Cancel PandaDocs", desc: "Cancel the PandaDoc subscription, split out of “Finish the migration and retire the replaced tools.”", tag: "Rec 6",
-        doneWhen: [
-          "Every PandaDoc document that needs keeping is saved in Google Drive first (the Sprint 05 “Save PandaDocs to Google Drive” item).",
-          "Contracts are sent and signed through SignNow, and anything that relied on PandaDoc, such as a Zapier trigger, is switched to SignNow.",
-          "The PandaDoc subscription is cancelled, and the cancellation confirmation is saved.",
-          "The annual savings figure is recalculated with PandaDoc's cost included and written down."
-        ]},
-      { badge: "8th Priority", title: "Move SOPs into Monday — Part 1: link existing SOPs", desc: "Link the existing SOPs in Monday, so Sarah can open each one from there. Parts 2, 4 and 5 follow in Sprints 07, 09 and 10.", tag: "Rec 9",
-        doneWhen: [
-          "Every SOP and reference document that exists today is listed, so nothing is missed.",
-          "Each one is linked in Monday.",
-          "Each link opens the current version from Monday in one click.",
-          "Sarah has found and opened each one from Monday herself, without help."
-        ]},
-      { badge: "9th Priority", title: "Permissions set-up for Employee in Monday", desc: "Set up the employee's access in Monday so they can see and edit what their role needs, and nothing beyond it.", tag: "New",
-        doneWhen: [
-          "What the employee needs to view, edit and not see in Monday is listed and agreed with Sarah.",
-          "The employee's Monday account is set up with those permissions applied.",
-          "Access is tested from the employee's login: they can open and edit what they need, and can't see what's restricted."
-        ]},
-      { badge: "10th Priority", title: "Add Curriculum schedule to Monday", desc: "Add the curriculum schedule to Monday so it can be found and used alongside the client records.", tag: "New",
-        doneWhen: [
-          "The current curriculum schedule is confirmed with Sarah.",
-          "The schedule is added to Monday.",
-          "The schedule in Monday is checked against the original, and Sarah and the team can find and open it."
-        ]}
-    ]
-  },
-  {
-    id: "B2", position: "Between Sprint 08 and Sprint 09",
-    dates: "Jan 13 – Jan 26, 2027", start: "2027-01-13", end: "2027-01-26",
-    bigRock: "Catch up on unfinished work from Sprints 06–08",
-    cost: 1200, meetings: "TBD",
-    note: "No new work starts here — what lands in this sprint depends on what's still open when Sprint 08 ends: carried-over done-when items, anything blocked, or work that simply ran long."
-  }
-];
+  ]
+};
 
 /* =========================================================================
    AUTOMATION — new work stream, tracked separately from the dated sprints
@@ -752,7 +705,7 @@ const RECOMMENDATIONS = [
   { n: 6,  title: "Collapse a dozen places into one client record", effort: "Medium", impact: "High", when: "1–3 months" },
   { n: 7,  title: "Track curriculum coverage per client", effort: "Low–Medium", impact: "High", when: "1–3 months" },
   { n: 8,  title: "Automate the money chain; self-service card updates", effort: "Low", impact: "Medium–High", when: "1–3 months",
-    note: "Cancellation tracking is part of this: early cancellations, late cancellations, and reschedules are logged as separate outcomes (not one \"cancelled\" bucket), per the No-Show & Cancellation Policy. Feeds the missed-opportunity/revenue views in Sprint 08 → 09." },
+    note: "Cancellation tracking is part of this: early cancellations, late cancellations, and reschedules are logged as separate outcomes (not one \"cancelled\" bucket), per the No-Show & Cancellation Policy. Feeds the missed-opportunity/revenue views (in the Backlog)." },
   { n: 9,  title: "Write down the five most-repeated processes", effort: "Medium", impact: "High", when: "1–3 months" },
   { n: 10, title: "Define graduation and a maintenance tier", effort: "Low", impact: "Medium–High", when: "1–3 months" },
   { n: 11, title: "Referral register, cadence and per-source ROI", effort: "Medium", impact: "Highest", when: "3–6 months" },
@@ -834,7 +787,7 @@ const SOP_DOCS = [
   { title: "Style Guide", desc: "Brand colors, fonts, and usage guidelines.", link: "sops/OptiMind-Style-Guide.html", category: "internal", reviewTags: [] },
   { title: "Logos", desc: "Watermark, QuickBooks, email signature, and long-format logo assets.", link: "sops/Logos.html", category: "internal", reviewTags: [] },
   { title: "New Employee Checklist", desc: "SOP build checklist and the new-hire onboarding checklist.", link: "sops/Checklists.html", category: "hiring", reviewTags: [] },
-  { title: "Birthday Tracking Protocol", desc: "Placeholder \u2014 TBD. Capturing client and employee birthdays at intake/hire, working-calendar entry, the handoff rule when a client moves specialists, the birthday text, removal at graduation, and the 10-day-ahead employee gift reminder. Manual for now; automate once the pattern is proven. Scheduled for Sprint 07.", category: "internal", reviewTags: [] }
+  { title: "Birthday Tracking Protocol", desc: "Placeholder \u2014 TBD. Capturing client and employee birthdays at intake/hire, working-calendar entry, the handoff rule when a client moves specialists, the birthday text, removal at graduation, and the 10-day-ahead employee gift reminder. Manual for now; automate once the pattern is proven. In the sprint board Backlog.", category: "internal", reviewTags: [] }
 ];
 
 const ARCHIVED_DOCS = [

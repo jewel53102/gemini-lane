@@ -172,9 +172,8 @@
       '    <div class="progress-label">' + done + ' of ' + s.priorities.length + ' items</div>' +
       '  </div>' +
       '</div>';
-    return card +
-      (s.id === "05" ? bufferCard(BUFFERS[0]) : "") +
-      (s.id === "08" ? bufferCard(BUFFERS[1]) : "");
+    const next = (Number(s.id) + 1 < 10 ? "0" : "") + (Number(s.id) + 1);
+    return card + BUFFERS.filter(function (b) { return b.position === "Between Sprint " + s.id + " and Sprint " + next; }).map(bufferCard).join("");
   }).join("");
 
   function renderInProgress() {
@@ -190,21 +189,26 @@
         if (getStatus(priorityId(b.id, pIdx)) === "progress") items.push({ bufferId: b.id, badge: p.badge, title: p.title });
       });
     });
+    if (typeof BACKLOG !== "undefined") {
+      BACKLOG.priorities.forEach(function (p, pIdx) {
+        if (getStatus(priorityId("BL", pIdx)) === "progress") items.push({ backlog: true, badge: p.badge, title: p.title });
+      });
+    }
 
     document.getElementById("in-progress-count").textContent = items.length + ' item' + (items.length === 1 ? '' : 's');
     document.getElementById("in-progress-list").innerHTML = items.length
       ? items.map(function (it) {
           return '' +
             '<div class="rec-row">' +
-            '  <div class="rec-num-badge">' + (it.bufferId ? 'B' : 'S' + it.sprintId) + '</div>' +
+            '  <div class="rec-num-badge">' + (it.backlog ? 'BL' : it.bufferId ? 'B' : 'S' + it.sprintId) + '</div>' +
             '  <div style="flex:1">' +
             '    <div class="rec-title">' + it.title + '</div>' +
             '    <div class="rec-meta-row">' +
             '      <span class="badge b-gray">' + it.badge + '</span>' +
-            (it.bufferId ? '      <span class="badge" style="background:#fef3c7;color:#92400e">Buffer</span>' : '      <span class="badge b-blue">Sprint ' + it.sprintId + ' · ' + it.theme + '</span>') +
+            (it.backlog ? '      <span class="badge b-gray">Backlog</span>' : it.bufferId ? '      <span class="badge" style="background:#fef3c7;color:#92400e">Buffer</span>' : '      <span class="badge b-blue">Sprint ' + it.sprintId + ' · ' + it.theme + '</span>') +
             '    </div>' +
             '  </div>' +
-            '  <a class="btn btn-ghost btn-sm" href="sprints.html#' + (it.bufferId ? 'buffer-' + it.bufferId : 'sprint-' + it.sprintId) + '">View on board →</a>' +
+            '  <a class="btn btn-ghost btn-sm" href="sprints.html#' + (it.backlog ? 'backlog' : it.bufferId ? 'buffer-' + it.bufferId : 'sprint-' + it.sprintId) + '">View on board →</a>' +
             '</div>';
         }).join("")
       : '<div class="empty"><div class="empty-ico">⏳</div><div class="empty-txt">Nothing marked In Progress right now.</div></div>';

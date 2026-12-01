@@ -1,24 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { portalUserFromHeader } from "./app/lib/portalAuth";
 
-const PORTAL_USERNAME = "optimind";
-
-function isAuthorized(request: NextRequest): boolean {
-  const auth = request.headers.get("authorization");
-  if (!auth || !auth.startsWith("Basic ")) return false;
-
-  const decoded = atob(auth.slice(6));
-  const separatorIndex = decoded.indexOf(":");
-  if (separatorIndex === -1) return false;
-
-  const user = decoded.slice(0, separatorIndex);
-  const pass = decoded.slice(separatorIndex + 1);
-  const expectedPass = process.env.OPTIMIND_PORTAL_PASSWORD;
-
-  return user === PORTAL_USERNAME && !!expectedPass && pass === expectedPass;
-}
-
-export function middleware(request: NextRequest) {
-  if (isAuthorized(request)) {
+export async function middleware(request: NextRequest) {
+  const user = await portalUserFromHeader(request.headers.get("authorization"));
+  if (user) {
     return NextResponse.next();
   }
 

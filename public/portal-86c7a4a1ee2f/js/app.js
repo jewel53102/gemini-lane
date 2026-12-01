@@ -1,6 +1,7 @@
 /* =========================================================================
    OPTIMIND DASHBOARD — SHARED APP LOGIC
-   Sidebar, localStorage-backed status/progress tracking, stats.
+   Sidebar, status/progress tracking, stats. Progress is shared through the
+   portal's api/state endpoint; localStorage is this browser's working copy.
    ========================================================================= */
 
 const LS_STATUS = "optimind_dash_status";   // priority-item id -> status
@@ -10,8 +11,18 @@ const LS_RECS   = "optimind_dash_recstatus"; // rec number -> status
 const STATUS_LABELS = { planned: "Planned", progress: "In Progress", complete: "Complete", blocked: "Blocked" };
 const STATUS_CLASS   = { planned: "st-planned", progress: "st-progress", complete: "st-complete", blocked: "st-blocked" };
 
-function priorityId(sprintId, pIdx) { return "s" + sprintId + "-p" + pIdx; }
-function checkId(sprintId, pIdx, cIdx) { return "s" + sprintId + "-p" + pIdx + "-c" + cIdx; }
+/* Cards carry a permanent id (k001, k002 …), so saved progress follows a card
+   wherever it moves. colId is a sprint id, a buffer id, or "BL" for the Backlog. */
+function cardsFor(colId) {
+  if (colId === "BL") return (typeof BACKLOG !== "undefined" && BACKLOG.priorities) || [];
+  const col = SPRINTS.concat(BUFFERS).filter(function (c) { return c.id === colId; })[0];
+  return (col && col.priorities) || [];
+}
+function priorityId(colId, pIdx) {
+  const p = cardsFor(colId)[pIdx];
+  return p && p.id ? p.id : "s" + colId + "-p" + pIdx;
+}
+function checkId(colId, pIdx, cIdx) { return priorityId(colId, pIdx) + "-c" + cIdx; }
 function automationId(aIdx) { return "auto-p" + aIdx; }
 function automationCheckId(aIdx, cIdx) { return "auto-p" + aIdx + "-c" + cIdx; }
 
@@ -31,6 +42,7 @@ function setStatus(id, status) {
   const store = loadJSON(LS_STATUS);
   store[id] = status;
   saveJSON(LS_STATUS, store);
+  queueSharedChange("status", id, status);
 }
 function getCheck(id) {
   const store = loadJSON(LS_CHECKS);
@@ -38,8 +50,9 @@ function getCheck(id) {
 }
 function setCheck(id, val) {
   const store = loadJSON(LS_CHECKS);
-  store[id] = val;
+  if (val) store[id] = true; else delete store[id];
   saveJSON(LS_CHECKS, store);
+  queueSharedChange("checks", id, val ? true : null);
 }
 function getRecStatus(n) {
   const store = loadJSON(LS_RECS);
@@ -49,6 +62,7 @@ function setRecStatus(n, status) {
   const store = loadJSON(LS_RECS);
   store[n] = status;
   saveJSON(LS_RECS, store);
+  queueSharedChange("recs", String(n), status);
 }
 
 /* ---------- One-time migration: Nov 2026 Sprint 05 reshuffle ----------
@@ -643,6 +657,175 @@ function setRecStatus(n, status) {
   try { localStorage.setItem(FLAG, "1"); } catch (e) {}
 })();
 
+/* ---------- One-time conversion: position keys -> permanent card ids ----------
+   Runs after every older migration above, so this browser's keys match the last
+   position-based layout (Nov 30, 2026) before they are renamed to card ids. */
+const LEGACY_CARD_IDS = {"s01-p0":"k001","s01-p1":"k002","s01-p2":"k003","s01-p3":"k004","s01-p4":"k005","s02-p0":"k006","s02-p1":"k007","s02-p2":"k008","s02-p3":"k009","s02-p4":"k010","s02-p5":"k011","s02-p6":"k012","s03-p0":"k013","s03-p1":"k014","s03-p2":"k015","s03-p3":"k016","s03-p4":"k017","s03-p5":"k018","s04-p0":"k019","s04-p1":"k020","s04-p2":"k021","s04-p3":"k022","s04-p4":"k023","s04-p5":"k024","s05-p0":"k025","s05-p1":"k026","s05-p2":"k027","s05-p3":"k028","s05-p4":"k029","s06-p0":"k030","s06-p1":"k031","s06-p2":"k032","s06-p3":"k033","s06-p4":"k034","s07-p0":"k035","s07-p1":"k036","s07-p2":"k037","s07-p3":"k038","s07-p4":"k039","s07-p5":"k040","s07-p6":"k041","s07-p7":"k042","s07-p8":"k043","s07-p9":"k044","s07-p10":"k045","s07-p11":"k046","s07-p12":"k047","s07-p13":"k048","s07-p14":"k049","s08-p0":"k050","s08-p1":"k051","s08-p2":"k052","s08-p3":"k053","s08-p4":"k054","s09-p0":"k055","s09-p1":"k056","s09-p2":"k057","s09-p3":"k058","s10-p0":"k059","s10-p1":"k060","s10-p2":"k061","s10-p3":"k062","s10-p4":"k063","s10-p5":"k064","s11-p0":"k065","s11-p1":"k066","s11-p2":"k067","s11-p3":"k068","s11-p4":"k069","sB1-p0":"k070","sB1-p1":"k071","sB1-p2":"k072","sB1-p3":"k073","sB1-p4":"k074","sB1-p5":"k075","sB1-p6":"k076","sB1-p7":"k077","sB1-p8":"k078","sB1-p9":"k079"};
+
+function legacyToCardKey(key) {
+  const m = /^(s[0-9A-Z]+-p\d+)(-c\d+)?$/.exec(key);
+  if (!m || !LEGACY_CARD_IDS[m[1]]) return null;
+  return LEGACY_CARD_IDS[m[1]] + (m[2] || "");
+}
+
+(function convertToCardIds() {
+  const FLAG = "optimind_dash_mig_2026_11_card_ids";
+  try { if (localStorage.getItem(FLAG)) return; } catch (e) { return; }
+  [LS_STATUS, LS_CHECKS].forEach(function (storeKey) {
+    const src = loadJSON(storeKey), out = {};
+    Object.keys(src).forEach(function (k) {
+      if (/^s[0-9A-Z]+-p\d+/.test(k)) {
+        const nk = legacyToCardKey(k);
+        if (nk && src[k]) out[nk] = src[k];
+      } else if (src[k]) {
+        out[k] = src[k];
+      }
+    });
+    saveJSON(storeKey, out);
+  });
+  try { localStorage.setItem(FLAG, "1"); } catch (e) {}
+})();
+
+/* ---------- Shared progress (everyone sees the same board) ---------- */
+const SYNC_URL = "api/state";
+const LS_PENDING = "optimind_dash_pending";      // changes not yet saved to the shared board
+const LS_UPLOADED = "optimind_dash_uploaded_v1"; // this browser's old progress has been shared
+const SYNC_STORES = { status: LS_STATUS, checks: LS_CHECKS, recs: LS_RECS };
+let SHARED_USER = null;
+let syncInFlight = null;
+
+function loadPending() {
+  try { const a = JSON.parse(localStorage.getItem(LS_PENDING) || "[]"); return Array.isArray(a) ? a : []; }
+  catch (e) { return []; }
+}
+function savePending(list) {
+  try { localStorage.setItem(LS_PENDING, JSON.stringify(list)); } catch (e) {}
+}
+
+function queueSharedChange(store, key, value) {
+  const list = loadPending().filter(function (c) { return !(c.store === store && c.key === key); });
+  list.push({ store: store, key: key, value: value });
+  savePending(list);
+  flushPending().then(function (ok) {
+    if (!ok) toast("Saved on this computer — couldn't reach the shared board, will retry");
+  });
+}
+
+function postChanges(body) {
+  return fetch(SYNC_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify(body)
+  }).then(function (r) { return r.ok; }).catch(function () { return false; });
+}
+
+function flushPending() {
+  const list = loadPending();
+  if (!list.length) return Promise.resolve(true);
+  return postChanges({ changes: list }).then(function (ok) {
+    if (ok) {
+      // keep anything queued while this request was in flight
+      const sent = JSON.stringify(list);
+      const now = loadPending().filter(function (c) { return sent.indexOf(JSON.stringify(c)) === -1; });
+      savePending(now);
+    }
+    return ok;
+  });
+}
+
+/* Pull the shared board into this browser. The first time a browser syncs, any
+   progress it has that the shared board doesn't is uploaded rather than lost. */
+function syncFromServer() {
+  if (syncInFlight) return syncInFlight;
+  syncInFlight = flushPending().then(function () {
+    return fetch(SYNC_URL, { credentials: "same-origin", cache: "no-store" });
+  }).then(function (r) {
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }).then(function (server) {
+    SHARED_USER = server.user || null;
+    let firstUpload = false;
+    try { firstUpload = !localStorage.getItem(LS_UPLOADED); } catch (e) {}
+    const uploads = [];
+    if (firstUpload) {
+      Object.keys(SYNC_STORES).forEach(function (store) {
+        const local = loadJSON(SYNC_STORES[store]), remote = server[store] || {};
+        Object.keys(local).forEach(function (k) {
+          if (!local[k] || k in remote) return;
+          if (store !== "checks" && local[k] === "planned") return;
+          uploads.push({ store: store, key: k, value: store === "checks" ? true : local[k] });
+          remote[k] = store === "checks" ? true : local[k];
+        });
+        server[store] = remote;
+      });
+    }
+    const done = uploads.length ? postChanges({ changes: uploads }) : Promise.resolve(true);
+    return done.then(function (ok) {
+      if (firstUpload && ok) { try { localStorage.setItem(LS_UPLOADED, "1"); } catch (e) {} }
+      let changed = false;
+      Object.keys(SYNC_STORES).forEach(function (store) {
+        const before = JSON.stringify(loadJSON(SYNC_STORES[store]));
+        const next = server[store] || {};
+        // re-apply anything still waiting to be saved, so it isn't overwritten
+        loadPending().forEach(function (c) {
+          if (c.store !== store) return;
+          if (c.value === null) delete next[c.key]; else next[c.key] = c.value;
+        });
+        if (JSON.stringify(next) !== before) changed = true;
+        saveJSON(SYNC_STORES[store], next);
+      });
+      showSharedStatus(true);
+      if (changed) {
+        if (typeof window.onBoardSynced === "function") window.onBoardSynced();
+        else {
+          // Pages that draw once on load: reload to show the shared progress (at most every 15s)
+          let last = 0;
+          try { last = Number(sessionStorage.getItem("optimind_dash_sync_reload") || 0); } catch (e) {}
+          if (Date.now() - last > 15000) {
+            try { sessionStorage.setItem("optimind_dash_sync_reload", String(Date.now())); } catch (e) {}
+            location.reload();
+          }
+        }
+      }
+      return changed;
+    });
+  }).catch(function () {
+    showSharedStatus(false);
+    return false;
+  }).then(function (changed) {
+    syncInFlight = null;
+    return changed;
+  });
+  return syncInFlight;
+}
+
+function showSharedStatus(ok) {
+  const el = document.getElementById("sb-date");
+  if (!el) return;
+  el.textContent = ok
+    ? "Shared board" + (SHARED_USER && SHARED_USER.name ? " · signed in as " + SHARED_USER.name : "")
+    : "Offline — changes save on this computer";
+}
+
+if (typeof window !== "undefined" && typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", function () { syncFromServer(); });
+  // Another tab of this browser saved a change: redraw this one too
+  window.addEventListener("storage", function (e) {
+    if ([LS_STATUS, LS_CHECKS, LS_RECS].indexOf(e.key) === -1) return;
+    clearTimeout(window.__boardStorageTimer);
+    window.__boardStorageTimer = setTimeout(function () {
+      if (typeof window.onBoardSynced === "function") window.onBoardSynced();
+    }, 300);
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") syncFromServer();
+  });
+  setInterval(function () {
+    if (document.visibilityState === "visible") syncFromServer();
+  }, 60000);
+}
+
 /* ---------- Backup / Restore ---------- */
 const BACKUP_KEYS = [LS_STATUS, LS_CHECKS, LS_RECS, "optimind_dash_sopchecks", "optimind_dash_onboardchecks", "optimind_dash_clients", "optimind_dash_clientdocs", "optimind_dash_docmeta"];
 
@@ -668,11 +851,25 @@ function restoreData(file) {
     try { payload = JSON.parse(reader.result); }
     catch (e) { toast("Restore failed — not a valid backup file"); return; }
     if (!payload || typeof payload.data !== "object") { toast("Restore failed — not a valid backup file"); return; }
+    [LS_STATUS, LS_CHECKS].forEach(function (k) {
+      const src = payload.data[k];
+      if (!src || typeof src !== "object") return;
+      const out = {};
+      Object.keys(src).forEach(function (key) {
+        const nk = /^s[0-9A-Z]+-p\d+/.test(key) ? legacyToCardKey(key) : key;
+        if (nk && src[key]) out[nk] = src[key];
+      });
+      payload.data[k] = out;
+    });
     BACKUP_KEYS.forEach(function (k) {
       if (payload.data[k] !== undefined) saveJSON(k, payload.data[k]);
     });
-    toast("Restore complete — reloading");
-    setTimeout(function () { location.reload(); }, 700);
+    savePending([]);
+    postChanges({ replace: { status: loadJSON(LS_STATUS), checks: loadJSON(LS_CHECKS), recs: loadJSON(LS_RECS) } })
+      .then(function (ok) {
+        toast(ok ? "Restore complete — shared board updated, reloading" : "Restored on this computer only — couldn't reach the shared board");
+        setTimeout(function () { location.reload(); }, 900);
+      });
   };
   reader.onerror = function () { toast("Restore failed — could not read file"); };
   reader.readAsText(file);
@@ -680,7 +877,7 @@ function restoreData(file) {
 
 function handleRestoreInput(input) {
   if (input.files && input.files[0]) {
-    if (confirm("This will overwrite current sprint, checklist and recommendation status with the backup file. Continue?")) {
+    if (confirm("This will overwrite the shared sprint, checklist and recommendation status for everyone with the backup file. Continue?")) {
       restoreData(input.files[0]);
     }
   }
@@ -724,6 +921,8 @@ function computeStats() {
     });
   });
 
+  const backlogItems = (typeof BACKLOG !== "undefined" && BACKLOG.priorities) ? BACKLOG.priorities.length : 0;
+
   let recsComplete = 0;
   RECOMMENDATIONS.forEach(function (r) {
     if (getRecStatus(r.n) === "complete") recsComplete++;
@@ -750,7 +949,7 @@ function computeStats() {
     totalItems: totalItems, completeItems: completeItems, inProgressItems: inProgressItems, blockedItems: blockedItems,
     totalChecks: totalChecks, doneChecks: doneChecks,
     totalCost: totalCost, currentSprint: currentSprint, currentBuffer: currentBuffer,
-    recsTotal: RECOMMENDATIONS.length, recsComplete: recsComplete
+    recsTotal: RECOMMENDATIONS.length, recsComplete: recsComplete, backlogItems: backlogItems
   };
 }
 

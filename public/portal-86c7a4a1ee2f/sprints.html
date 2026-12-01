@@ -24,7 +24,7 @@
     <div class="ph">
       <div>
         <div class="ph-title">Sprint Board</div>
-        <div class="ph-sub">Eleven dated sprints plus two buffer sprints and a Q1 2027 sprint, Aug 12, 2026 – Feb 9, 2027. Set a status per item and check off done-when steps as they're completed — everything saves automatically in this browser.</div>
+        <div class="ph-sub">Dated sprints through Sprint 06, plus a Backlog of cards waiting for future sprints. Set a status per item and check off done-when steps as they're completed — changes save to the shared board, so you and Sarah see the same progress.</div>
       </div>
     </div>
 
@@ -105,6 +105,26 @@
       '</div>';
   }
 
+  function renderBacklogColumn() {
+    if (typeof BACKLOG === "undefined") return "";
+    const ps = BACKLOG.priorities || [];
+    return '' +
+      '<div class="kcol buffer backlog" id="backlog">' +
+      '  <div class="kcol-hd">' +
+      '    <div class="kcol-badge-row"><span class="kcol-num buffer-num">BACKLOG</span><span class="kcol-dates">Not yet scheduled</span></div>' +
+      '    <div class="kcol-theme">Backlog</div>' +
+      '    <div class="kcol-meta">' +
+      '      <div><b>Cards</b>' + ps.length + '</div>' +
+      '      <div><b>Next step</b>Moved into new sprints as they\u2019re planned</div>' +
+      '    </div>' +
+      '  </div>' +
+      '  <div class="kcol-body">' +
+      '    <p class="kcol-buffer-note">' + BACKLOG.note + '</p>' +
+           (ps.length ? renderCards("BL", ps).html : '') +
+      '  </div>' +
+      '</div>';
+  }
+
   function renderBoard() {
     const board = document.getElementById("board");
     board.innerHTML = SPRINTS.map(function (s) {
@@ -130,9 +150,8 @@
         '  </div>' +
         '  <div class="kcol-body">' + cards + '</div>' +
         '</div>' +
-        (s.id === "05" ? renderBufferColumn(BUFFERS[0]) : "") +
-        (s.id === "08" ? renderBufferColumn(BUFFERS[1]) : "");
-    }).join("");
+        BUFFERS.filter(function (b) { return b.position === "Between Sprint " + s.id + " and Sprint " + (function (n) { return (n < 10 ? "0" : "") + n; })(Number(s.id) + 1); }).map(renderBufferColumn).join("");
+    }).join("") + renderBacklogColumn();
 
     // bind status selects
     board.querySelectorAll("[data-status]").forEach(function (el) {
@@ -171,11 +190,27 @@
     const stats = computeStats();
     const pct = stats.totalItems ? Math.round(stats.completeItems / stats.totalItems * 100) : 0;
     document.getElementById("board-progress-fill").style.width = pct + "%";
-    document.getElementById("board-progress-label").textContent = stats.completeItems + " of " + stats.totalItems + " work items complete across all " + SPRINTS.length + " sprints (" + pct + "%)" + (stats.currentBuffer ? " — currently in Buffer" : "");
+    document.getElementById("board-progress-label").textContent = stats.completeItems + " of " + stats.totalItems + " work items complete across " + SPRINTS.length + " sprints and the buffer (" + pct + "%)" + (stats.currentBuffer ? " — currently in Buffer" : "") + (stats.backlogItems ? " · " + stats.backlogItems + " cards in the Backlog" : "");
   }
 
   renderBoard();
   updateBoardProgress();
+
+  // Redraw when the shared board brings in someone else's changes (keeps open step lists open)
+  window.onBoardSynced = function () {
+    const open = Array.prototype.map.call(document.querySelectorAll(".kcard-checks.open"), function (el) { return el.id; });
+    const sx = document.getElementById("board").scrollLeft;
+    renderBoard();
+    updateBoardProgress();
+    open.forEach(function (id) {
+      const panel = document.getElementById(id);
+      if (!panel) return;
+      panel.classList.add("open");
+      const t = document.querySelector('[data-toggle="' + id.replace(/^checks-/, "") + '"]');
+      if (t) t.textContent = t.textContent.replace("▾", "▴");
+    });
+    document.getElementById("board").scrollLeft = sx;
+  };
 
   if (location.hash) {
     setTimeout(function () {
