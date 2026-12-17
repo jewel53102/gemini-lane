@@ -651,23 +651,23 @@ const AUTOMATION = [
       { text: "New fields exist on the record: Parent Paying, All Scheduled, Interested Later (date), Contract Confirmed.", link: "OptiMind-Onboarding-Automation-Workflow.html#data-model" },
       { text: "New pipeline stages exist: Not Interested (Right Now), Interested Later, Contract Sent, Waitlisted.", link: "OptiMind-Onboarding-Automation-Workflow.html#data-model" }
     ]},
-  { badge: "2nd Priority", title: "Build Email 1 — Post-Consult Follow-Up", desc: "The core Mailchimp automation: personalized opening, services summary in-body, and the recurring-time and intake-scheduling variants Sarah described.", tag: "Workflow §2",
+  { badge: "2nd Priority", title: "Build Email 1 — Post-Consult Follow-Up", desc: "The core FloDesk automation (FloDesk replaced Mailchimp): personalized opening, services summary in-body, and the recurring-time and intake-scheduling variants Sarah described.", tag: "Workflow §2",
     doneWhen: [
       { text: "Email fires off a “Consult Held” trigger and opens with the client's name (or “your son/daughter, [name]” for a minor).", link: "OptiMind-Onboarding-Automation-Workflow.html#email-1" },
       { text: "Services summary is written into the email body, not attached as a PDF.", link: "OptiMind-Onboarding-Automation-Workflow.html#email-1" },
       { text: "All three recurring-time cases (time agreed / needs to check / no schedule yet) are built as variants, each ending on “confirmed once signed.”", link: "OptiMind-Onboarding-Automation-Workflow.html#email-1", note: "Which case applies needs to be a field Sarah sets during the consult." },
       { text: "Intake-scheduling variant handles minor vs. adult vs. college-age-both-book, and the All Scheduled override suppresses the scheduling ask entirely.", link: "OptiMind-Onboarding-Automation-Workflow.html#email-1" }
     ]},
-  { badge: "3rd Priority", title: "Service agreement branching (PandaDoc)", desc: "One base agreement for minor/adult self-pay; a two-agreement branch for adult clients whose parent or a third party is paying.", tag: "Workflow §3",
+  { badge: "3rd Priority", title: "Service agreement branching (SignNow)", desc: "One base agreement for minor/adult self-pay; a two-agreement branch for adult clients whose parent or a third party is paying. Built in SignNow, which has replaced PandaDoc — every PandaDoc document has been downloaded and saved in Google Drive.", tag: "Workflow §3",
     doneWhen: [
       { text: "Base agreement template supports an optional child's-name field so one document covers both minor and adult self-pay.", link: "OptiMind-Onboarding-Automation-Workflow.html#service-agreement" },
       { text: "Parent Paying checkbox triggers two agreements: one to the payer, one to the client.", link: "OptiMind-Onboarding-Automation-Workflow.html#service-agreement", note: "Provisional — Sarah is checking with her attorney whether this is actually required." },
-      { text: "“Review & sign” PandaDoc link is embedded directly in Email 1.", link: "OptiMind-Onboarding-Automation-Workflow.html#service-agreement" }
+      { text: "“Review & sign” SignNow link is embedded directly in Email 1.", link: "OptiMind-Onboarding-Automation-Workflow.html#service-agreement" }
     ]},
-  { badge: "4th Priority", title: "Connect Mailchimp to PandaDoc for the signature trigger", desc: "PandaDoc is where Sarah actually sends contracts from, so it's the source of truth for “signed” — wire a Zapier connection so a completed PandaDoc document fires Email 2 directly in Mailchimp, rather than routing the trigger through Monday.", tag: "Workflow §4",
+  { badge: "4th Priority", title: "Connect FloDesk to SignNow for the signature trigger", desc: "SignNow has replaced PandaDoc and is where Sarah now sends contracts from, so it's the source of truth for “signed” — wire a Zapier connection so a completed SignNow document fires Email 2 directly in FloDesk, rather than routing the trigger through Monday.", tag: "Workflow §4",
     doneWhen: [
-      { text: "Confirm Zapier's PandaDoc integration exposes a “completed by all signers” trigger, distinct from “viewed” or “completed by one party.”", link: "OptiMind-Onboarding-Automation-Workflow.html#email-2", note: "Open item — Ruby to check." },
-      { text: "Zapier connects that PandaDoc trigger to the Mailchimp Email 2 send.", link: "OptiMind-Onboarding-Automation-Workflow.html#email-2" },
+      { text: "Confirm Zapier's SignNow integration exposes a “completed by all signers” trigger, distinct from “viewed” or “signed by one party.”", link: "OptiMind-Onboarding-Automation-Workflow.html#email-2", note: "Open item — Ruby to check." },
+      { text: "Zapier connects that SignNow trigger to the FloDesk Email 2 send.", link: "OptiMind-Onboarding-Automation-Workflow.html#email-2" },
       { text: "If Zapier can't isolate the right event, the Contract Confirmed checkbox (Section 1) is wired as the fallback manual trigger.", link: "OptiMind-Onboarding-Automation-Workflow.html#email-2" }
     ]},
   { badge: "5th Priority", title: "Build Email 2 — Welcome / Signed Confirmation", desc: "Celebratory welcome email that fires once the service agreement is signed, reconfirming recurring times and the already-scheduled intake.", tag: "Workflow §4",
@@ -675,8 +675,9 @@ const AUTOMATION = [
       { text: "Email reconfirms the agreed recurring session times and the scheduled intake time.", link: "OptiMind-Onboarding-Automation-Workflow.html#email-2" },
       { text: "No separate intake reminder is built — confirmed Calendly's existing reminder already covers it.", link: "OptiMind-Onboarding-Automation-Workflow.html#email-2" }
     ]},
-  { badge: "6th Priority", title: "Build the not-signed nudge sequence", desc: "Day 3 and Day 5–7 follow-ups if the service agreement isn't signed after Email 1, plus the tone and weekend-blackout rules that apply across the whole workflow.", tag: "Workflow §5",
+  { badge: "6th Priority", title: "Build the not-signed nudge sequence", desc: "Day 3 and Day 5–7 follow-ups if the service agreement isn't signed after Email 1, plus the tone and weekend-blackout rules that apply across the whole workflow. The three-touch contract follow-up currently runs in Monday; it moves to a SignNow automation (board card k1023).", tag: "Workflow §5",
     doneWhen: [
+      { text: "The contract follow-up currently running in Monday is moved to a SignNow automation, and the Monday version switched off (board card k1023).", note: "Working in Monday today." },
       { text: "Day 3 nudge: warm check-in, re-share the signing link and (if needed) the intake link.", link: "OptiMind-Onboarding-Automation-Workflow.html#nudges" },
       { text: "Day 5–7 nudge: same intent, reworded from Day 3.", link: "OptiMind-Onboarding-Automation-Workflow.html#nudges" },
       { text: "Weekend blackout rule applied to every automated send in this workflow: hold and send the next business day instead of Sat/Sun.", link: "OptiMind-Onboarding-Automation-Workflow.html#nudges" }
